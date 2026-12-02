@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@import "tailwindcss";
+
+:root {
+  --font-playfair: "Playfair Display", Georgia, serif;
+  --font-cormorant: "Cormorant Garamond", Georgia, serif;
+  --font-jakarta: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
 html,
 body {
   margin: 0;
