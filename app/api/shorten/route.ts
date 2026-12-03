@@ -1,49 +1,41 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const longUrl = String(body?.url || "").trim();
+    const targetUrl = body?.url || body?.longUrl;
 
-    if (!longUrl) {
-      return NextResponse.json({ error: "URL tidak valid." }, { status: 400 });
-    }
-
-    if (
-      longUrl.includes("localhost") ||
-      longUrl.includes("127.0.0.1") ||
-      /https?:\/\/192\.168\./.test(longUrl)
-    ) {
+    if (!targetUrl || typeof targetUrl !== "string") {
       return NextResponse.json(
-        {
-          error:
-            "Link super pendek (~25 karakter) baru aktif setelah di-upload ke Vercel. Saat ini link sudah dipadatkan otomatis.",
-        },
-        { status: 400 },
+        { error: "URL tidak valid" },
+        { status: 400 }
       );
     }
 
-    const res = await fetch(
-      `https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}`,
-      { signal: AbortSignal.timeout(8000) },
+    const apiRes = await fetch(
+      `https://is.gd/create.php?format=simple&url=${encodeURIComponent(targetUrl)}`,
+      { cache: "no-store" }
     );
-    const shortUrl = (await res.text()).trim();
 
-    if (!res.ok || !shortUrl.startsWith("http")) {
-      return NextResponse.json(
-        {
-          error:
-            "Gagal memperpendek link. Gunakan link utama yang sudah dipadatkan.",
-        },
-        { status: 502 },
-      );
+    if (apiRes.ok) {
+      const short = (await apiRes.text()).trim();
+      if (short.startsWith("https://")) {
+        return NextResponse.json({
+          shortUrl: short,
+          url: short,
+        });
+      }
     }
 
-    return NextResponse.json({ shortUrl });
+    // Fallback otomatis ke URL Vercel asli jika is.gd gagal
+    return NextResponse.json({
+      shortUrl: targetUrl,
+      url: targetUrl,
+    });
   } catch {
     return NextResponse.json(
-      { error: "Koneksi gagal saat memperpendek link." },
-      { status: 500 },
+      { error: "Gagal membuat tautan pendek" },
+      { status: 500 }
     );
   }
 }
