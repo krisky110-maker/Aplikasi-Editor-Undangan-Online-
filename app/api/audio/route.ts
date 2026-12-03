@@ -12,26 +12,45 @@ export async function GET(req: NextRequest) {
 
   const rangeHeader = req.headers.get("range");
   const fetchHeaders: Record<string, string> = {
-    "User-Agent": "Mozilla/5.0",
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
   };
   if (rangeHeader) {
     fetchHeaders["Range"] = rangeHeader;
   }
 
   try {
-    // Ambil stream langsung dari Google Drive
     let driveRes = await fetch(
       `https://drive.google.com/uc?export=download&id=${fileId}`,
       { headers: fetchHeaders, redirect: "follow", cache: "no-store" },
     );
 
-    // Cadangan jika Google Drive mengembalikan halaman konfirmasi (HTML)
     const contentType = driveRes.headers.get("content-type") || "";
     if (contentType.includes("text/html")) {
-      driveRes = await fetch(
-        `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t`,
-        { headers: fetchHeaders, redirect: "follow", cache: "no-store" },
+      const html = await driveRes.text();
+      const uuidMatch =
+        html.match(/name="uuid"\s+value="([^"]+)"/i) ||
+        html.match(/uuid=([a-zA-Z0-9_-]+)/i);
+      const confirmMatch = html.match(/name="confirm"\s+value="([^"]+)"/i);
+
+      const downloadUrl = new URL(
+        "https://drive.usercontent.google.com/download",
       );
+      downloadUrl.searchParams.set("id", fileId);
+      downloadUrl.searchParams.set("export", "download");
+      downloadUrl.searchParams.set(
+        "confirm",
+        confirmMatch ? confirmMatch[1] : "t",
+      );
+      if (uuidMatch && uuidMatch[1]) {
+        downloadUrl.searchParams.set("uuid", uuidMatch[1]);
+      }
+
+      driveRes = await fetch(downloadUrl.toString(), {
+        headers: fetchHeaders,
+        redirect: "follow",
+        cache: "no-store",
+      });
     }
 
     const finalType = driveRes.headers.get("content-type") || "";

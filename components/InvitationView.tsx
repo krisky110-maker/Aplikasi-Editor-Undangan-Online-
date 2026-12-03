@@ -21,7 +21,12 @@ import {
 } from "lucide-react";
 import { Invitation, Wish } from "@/lib/types";
 import { getFont, getTheme, TemplateId } from "@/lib/themes";
-import { copyText, formatDateID, mapsLink } from "@/lib/utils";
+import {
+  copyText,
+  formatDateID,
+  getPlayableAudioUrl,
+  mapsLink,
+} from "@/lib/utils";
 import { loadWishes, saveWishes } from "@/lib/storage";
 import { resolveImageUrl } from "@/lib/codec";
 import Countdown from "./Countdown";
@@ -166,6 +171,7 @@ export default function InvitationView({
 
   const seed = [inv.nickname, inv.akadDate, inv.venue].join("-");
   const coverSrc = resolveImageUrl(inv.coverPhoto);
+  const musicSrc = getPlayableAudioUrl(inv.music);
   const initials = inv.nickname
     .split("&")
     .map((s) => s.trim().charAt(0))
@@ -185,11 +191,11 @@ export default function InvitationView({
   useEffect(() => {
     const a = audioRef.current;
     if (!a) return;
-    if (!inv.music) {
+    if (!musicSrc) {
       a.pause();
       setPlaying(false);
     }
-  }, [inv.music]);
+  }, [musicSrc]);
 
   const style = {
     "--bg": theme.bg,
@@ -209,7 +215,7 @@ export default function InvitationView({
   function openInvitation() {
     setOpened(true);
     const a = audioRef.current;
-    if (a && inv.music) {
+    if (a && musicSrc) {
       a.volume = 0.6;
       a.play()
         .then(() => setPlaying(true))
@@ -269,8 +275,8 @@ export default function InvitationView({
       style={style}
       className="relative mx-auto w-full max-w-[430px] overflow-x-hidden"
     >
-      {inv.music && (
-        <audio ref={audioRef} src={inv.music} loop preload="none" />
+      {musicSrc && (
+        <audio ref={audioRef} src={musicSrc} loop preload="metadata" />
       )}
 
       {/* ================= 11 VARIASI COVER DEPAN ================= */}
@@ -968,7 +974,7 @@ export default function InvitationView({
       ) : (
         /* ================= ISI UNDANGAN SETELAH DIBUKA ================= */
         <div className="fade-in pb-24">
-          {inv.music && (
+          {musicSrc && (
             <button
               onClick={toggleMusic}
               aria-label="Putar/jeda musik"

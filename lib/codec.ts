@@ -22,7 +22,7 @@ function compactMediaUrl(url?: string): string {
   }
 
   const driveMatch = clean.match(
-    /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([a-zA-Z0-9_-]+)/,
+    /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=|thumbnail\?.*id=)([a-zA-Z0-9_-]+)/,
   );
   if (driveMatch && driveMatch[1]) {
     return `gd:${driveMatch[1]}`;
@@ -40,6 +40,23 @@ function expandMediaUrl(val?: string): string {
   }
   if (val.startsWith("m:")) {
     return MUSIC_PRESETS[val.slice(2)] || "";
+  }
+  return val;
+}
+
+function expandAudioUrl(val?: string): string {
+  if (!val) return "";
+  if (val.startsWith("gd:")) {
+    return `/api/audio?id=${val.slice(3)}`;
+  }
+  if (val.startsWith("m:")) {
+    return MUSIC_PRESETS[val.slice(2)] || "";
+  }
+  const driveMatch = val.match(
+    /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=|thumbnail\?.*id=)([a-zA-Z0-9_-]+)/,
+  );
+  if (driveMatch && driveMatch[1]) {
+    return `/api/audio?id=${driveMatch[1]}`;
   }
   return val;
 }
@@ -121,7 +138,11 @@ export function decodeInvitation(encoded: string | null): Invitation | null {
     const def = createDefaultInvitation();
 
     if ("nickname" in parsed || "brideName" in parsed) {
-      return { ...def, ...(parsed as Partial<Invitation>) };
+      const merged = { ...def, ...(parsed as Partial<Invitation>) };
+      if (merged.music) {
+        merged.music = expandAudioUrl(merged.music);
+      }
+      return merged;
     }
 
     const str = (k: string, fallback: string) =>
@@ -159,7 +180,7 @@ export function decodeInvitation(encoded: string | null): Invitation | null {
       address: str("a", def.address),
       mapsUrl: str("mp", def.mapsUrl),
       music:
-        parsed.mu !== undefined ? expandMediaUrl(str("mu", "")) : def.music,
+        parsed.mu !== undefined ? expandAudioUrl(str("mu", "")) : def.music,
       gallery,
       gifts,
     };
