@@ -66,3 +66,23 @@ export function mapsLink(
   const query = [venue, address].filter(Boolean).join(", ");
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query || "Lokasi Acara")}`;
 }
+
+export function getPlayableAudioUrl(rawUrl?: string): string {
+  if (!rawUrl) return "";
+  const url = rawUrl.trim();
+
+  // Deteksi berbagai format link Google Drive
+  const match =
+    url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+    url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/) ||
+    url.match(/drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/) ||
+    url.match(
+      /drive\.usercontent\.google\.com\/download\?.*id=([a-zA-Z0-9_-]+)/,
+    );
+
+  if (match && match[1]) {
+    return `/api/audio?id=${match[1]}`;
+  }
+
+  return url;
+}
