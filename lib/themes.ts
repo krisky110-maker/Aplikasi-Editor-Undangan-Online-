@@ -10,12 +10,16 @@ export type TemplateId =
   | "bloom-blue"
   | "wayang"
   | "winter-blue"
-  | "royal-ivory";
+  | "royal-ivory"
+  | "romantic-botanical";
 
 export interface Theme {
   id: TemplateId;
   name: string;
+  source: string;
+  tagline: string;
   description: string;
+  defaultFont: string;
   bg: string;
   surface: string;
   primary: string;
@@ -33,7 +37,10 @@ export const THEMES: Theme[] = [
   {
     id: "sakinah-blossom",
     name: "1. Sakinah Blossom",
+    source: "Islami",
+    tagline: "Kubah Islami & Floral Pastel",
     description: "Kubah Islami & Floral Pastel",
+    defaultFont: "playfair",
     bg: "#fdf6f7",
     surface: "#ffffff",
     primary: "#b85d6f",
@@ -43,7 +50,10 @@ export const THEMES: Theme[] = [
   {
     id: "celestial-love",
     name: "2. Celestial Love",
+    source: "Luxury",
+    tagline: "Langit Malam & Bintang Emas",
     description: "Langit Malam & Bintang Emas",
+    defaultFont: "cinzel",
     bg: "#0b1120",
     surface: "#131c31",
     primary: "#d4af37",
@@ -53,7 +63,10 @@ export const THEMES: Theme[] = [
   {
     id: "crimson-heritage",
     name: "3. Crimson Heritage",
+    source: "Adat",
+    tagline: "Adat Marun Songket & Emas",
     description: "Adat Marun Songket & Emas",
+    defaultFont: "cinzel",
     bg: "#2b0910",
     surface: "#3d0e18",
     primary: "#dfa955",
@@ -63,7 +76,10 @@ export const THEMES: Theme[] = [
   {
     id: "serein",
     name: "4. Serein",
+    source: "OurWedding",
+    tagline: "Editorial Warm Sand & Countdown",
     description: "Editorial Warm Sand & Countdown",
+    defaultFont: "cormorant",
     bg: "#f6f1ea",
     surface: "#fffdf9",
     primary: "#8c6d53",
@@ -73,7 +89,10 @@ export const THEMES: Theme[] = [
   {
     id: "timeless-snapshot",
     name: "5. Timeless Snapshot",
+    source: "Katsudoto",
+    tagline: "Bingkai Polaroid & Kertas Film",
     description: "Bingkai Polaroid & Kertas Film",
+    defaultFont: "lora",
     bg: "#f4f1ea",
     surface: "#ffffff",
     primary: "#2d2a26",
@@ -83,7 +102,10 @@ export const THEMES: Theme[] = [
   {
     id: "mildness",
     name: "6. Mildness",
+    source: "Katsudoto",
+    tagline: "Sage Linen & Lengkung Organik",
     description: "Sage Linen & Lengkung Organik",
+    defaultFont: "cormorant",
     bg: "#f2f5f0",
     surface: "#ffffff",
     primary: "#5c7457",
@@ -93,7 +115,10 @@ export const THEMES: Theme[] = [
   {
     id: "snap-photo",
     name: "7. Snap Photo",
+    source: "Katsudoto",
+    tagline: "Majalah Modern & Floating Card",
     description: "Majalah Modern & Floating Card",
+    defaultFont: "jakarta",
     bg: "#f7f7f5",
     surface: "#ffffff",
     primary: "#1f2937",
@@ -103,7 +128,10 @@ export const THEMES: Theme[] = [
   {
     id: "elegant-light",
     name: "8. Elegant Light",
+    source: "Katsudoto",
+    tagline: "Putih Mutiara & Monogram Emas",
     description: "Putih Mutiara & Monogram Emas",
+    defaultFont: "playfair",
     bg: "#fcfbf8",
     surface: "#ffffff",
     primary: "#b08d57",
@@ -113,7 +141,10 @@ export const THEMES: Theme[] = [
   {
     id: "bloom-blue",
     name: "9. Bloom Blue",
+    source: "Katsudoto",
+    tagline: "Biru Hydrangea & Oval Porselen",
     description: "Biru Hydrangea & Oval Porselen",
+    defaultFont: "playfair",
     bg: "#f3f7fc",
     surface: "#ffffff",
     primary: "#3b6ea5",
@@ -123,7 +154,10 @@ export const THEMES: Theme[] = [
   {
     id: "wayang",
     name: "10. Wayang",
+    source: "Katsudoto",
+    tagline: "Keraton Jawa Sogan & Gunungan",
     description: "Keraton Jawa Sogan & Gunungan",
+    defaultFont: "cinzel",
     bg: "#19120d",
     surface: "#261b14",
     primary: "#d4a359",
@@ -133,7 +167,10 @@ export const THEMES: Theme[] = [
   {
     id: "winter-blue",
     name: "11. Winter Blue",
+    source: "Datengdong",
+    tagline: "Biru Es Kristal & Slate Navy",
     description: "Biru Es Kristal & Slate Navy",
+    defaultFont: "playfair",
     bg: "#eef6fc",
     surface: "#ffffff",
     primary: "#1e4e79",
@@ -143,12 +180,28 @@ export const THEMES: Theme[] = [
   {
     id: "royal-ivory",
     name: "12. Royal Ivory",
+    source: "WebsiteInvite",
+    tagline: "Ivory Silk & Champagne Gold",
     description: "Ivory Silk & Champagne Gold",
+    defaultFont: "cormorant",
     bg: "#f8f3eb",
     surface: "#fffdf9",
     primary: "#9e7b47",
     text: "#2d2419",
     accent: "#e3d3b8",
+  },
+  {
+    id: "romantic-botanical",
+    name: "13. Romantic Botanical",
+    source: "Botanical",
+    tagline: "Taman Romantis & Daun Zaitun",
+    description: "Taman Romantis & Daun Zaitun",
+    defaultFont: "great-vibes",
+    bg: "#f4f7f2",
+    surface: "#ffffff",
+    primary: "#4a6b53",
+    text: "#1f2e24",
+    accent: "#c8d9c5",
   },
 ];
 
