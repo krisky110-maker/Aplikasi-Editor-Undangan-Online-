@@ -11,7 +11,10 @@ export type TemplateId =
   | "wayang"
   | "winter-blue"
   | "royal-ivory"
-  | "romantic-botanical";
+  | "romantic-botanical"
+  | "premium-2"
+  | "premium-3"
+  | "blue-blossom";
 
 export interface Theme {
   id: TemplateId;
@@ -202,6 +205,45 @@ export const THEMES: Theme[] = [
     primary: "#4a6b53",
     text: "#1f2e24",
     accent: "#c8d9c5",
+  },
+  {
+    id: "premium-2",
+    name: "14. Noir Luxe (Premium 2)",
+    source: "WebsiteInvite",
+    tagline: "Dark Charcoal & Champagne Gold",
+    description: "Dark Charcoal & Champagne Gold",
+    defaultFont: "cinzel",
+    bg: "#11100f",
+    surface: "#1a1816",
+    primary: "#d6b475",
+    text: "#f5efe6",
+    accent: "#3b3328",
+  },
+  {
+    id: "premium-3",
+    name: "15. Sage Velvet (Premium 3)",
+    source: "WebsiteInvite",
+    tagline: "Alabaster Cream & Olive Sage",
+    description: "Alabaster Cream & Olive Sage",
+    defaultFont: "cormorant",
+    bg: "#faf7f2",
+    surface: "#ffffff",
+    primary: "#4f6348",
+    text: "#252b22",
+    accent: "#d5ddd0",
+  },
+  {
+    id: "blue-blossom",
+    name: "16. Blue Blossom",
+    source: "WebsiteInvite",
+    tagline: "Porcelain White & Floral Hydrangea",
+    description: "Porcelain White & Floral Hydrangea",
+    defaultFont: "playfair",
+    bg: "#f0f6fc",
+    surface: "#ffffff",
+    primary: "#2d5d8f",
+    text: "#193047",
+    accent: "#bfd7ee",
   },
 ];
 

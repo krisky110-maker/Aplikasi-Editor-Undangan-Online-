@@ -7,7 +7,9 @@ import {
   Clock,
   Copy,
   CreditCard,
+  Crown,
   Film,
+  Flower2,
   Gift,
   Heart,
   Image as ImageIcon,
@@ -46,6 +48,7 @@ const DARK_TEMPLATES: readonly TemplateId[] = [
   "celestial-love",
   "crimson-heritage",
   "wayang",
+  "premium-2",
 ];
 
 const DOCK_TEMPLATES: readonly TemplateId[] = [
@@ -55,7 +58,70 @@ const DOCK_TEMPLATES: readonly TemplateId[] = [
   "winter-blue",
   "royal-ivory",
   "romantic-botanical",
+  "premium-2",
+  "premium-3",
+  "blue-blossom",
 ];
+
+/* Ornamen Vektor Buket Bunga Biru khusus template Blue Blossom */
+function BlueBlossomCorner({
+  position,
+}: {
+  position: "top-left" | "bottom-right";
+}) {
+  return (
+    <svg
+      width="138"
+      height="138"
+      viewBox="0 0 140 140"
+      fill="none"
+      className={`pointer-events-none absolute z-10 ${
+        position === "top-left" ? "left-0 top-0" : "bottom-0 right-0 rotate-180"
+      }`}
+    >
+      {/* Daun sage biru */}
+      <path
+        d="M12 72C24 52 46 44 66 50C50 64 32 72 12 72Z"
+        fill="#8fb8de"
+        fillOpacity="0.45"
+      />
+      <path
+        d="M72 12C52 24 44 46 50 66C64 50 72 32 72 12Z"
+        fill="#6fa0cf"
+        fillOpacity="0.4"
+      />
+      <path
+        d="M18 104C32 86 52 80 70 84C54 96 36 102 18 104Z"
+        fill="#9ec3e6"
+        fillOpacity="0.35"
+      />
+      {/* Kelopak Hydrangea Utama */}
+      <g transform="translate(28, 28)">
+        <circle cx="0" cy="-12" r="10" fill="#4c82b8" fillOpacity="0.82" />
+        <circle cx="12" cy="0" r="10" fill="#6b9ed1" fillOpacity="0.85" />
+        <circle cx="0" cy="12" r="10" fill="#3a6ea5" fillOpacity="0.85" />
+        <circle cx="-12" cy="0" r="10" fill="#89b6e3" fillOpacity="0.88" />
+        <circle cx="0" cy="0" r="4.5" fill="#f7e39c" />
+      </g>
+      {/* Bunga Sekunder Kanan Atas */}
+      <g transform="translate(64, 22) scale(0.75)">
+        <circle cx="0" cy="-11" r="9" fill="#7aaad9" fillOpacity="0.8" />
+        <circle cx="11" cy="0" r="9" fill="#5287bd" fillOpacity="0.82" />
+        <circle cx="0" cy="11" r="9" fill="#9bc2e8" fillOpacity="0.85" />
+        <circle cx="-11" cy="0" r="9" fill="#3b6ea5" fillOpacity="0.78" />
+        <circle cx="0" cy="0" r="4" fill="#fff5cc" />
+      </g>
+      {/* Bunga Sekunder Kiri Bawah */}
+      <g transform="translate(24, 66) scale(0.72)">
+        <circle cx="0" cy="-11" r="9" fill="#6b9ed1" fillOpacity="0.8" />
+        <circle cx="11" cy="0" r="9" fill="#9bc2e8" fillOpacity="0.85" />
+        <circle cx="0" cy="11" r="9" fill="#4c82b8" fillOpacity="0.8" />
+        <circle cx="-11" cy="0" r="9" fill="#7aaad9" fillOpacity="0.8" />
+        <circle cx="0" cy="0" r="4" fill="#fff5cc" />
+      </g>
+    </svg>
+  );
+}
 
 function TemplateDivider({ id, color }: { id: TemplateId; color: string }) {
   if (id === "wayang") {
@@ -93,7 +159,7 @@ function TemplateDivider({ id, color }: { id: TemplateId; color: string }) {
     );
   }
 
-  if (id === "royal-ivory") {
+  if (id === "royal-ivory" || id === "premium-2") {
     return (
       <div
         className="my-4 flex items-center justify-center gap-3"
@@ -109,6 +175,25 @@ function TemplateDivider({ id, color }: { id: TemplateId; color: string }) {
         />
         <span
           className="h-[1px] w-14 opacity-45"
+          style={{ background: color }}
+        />
+      </div>
+    );
+  }
+
+  if (id === "blue-blossom") {
+    return (
+      <div
+        className="my-4 flex items-center justify-center gap-2.5"
+        style={{ color }}
+      >
+        <span
+          className="h-[1px] w-12 opacity-35"
+          style={{ background: color }}
+        />
+        <Flower2 size={16} />
+        <span
+          className="h-[1px] w-12 opacity-35"
           style={{ background: color }}
         />
       </div>
@@ -284,7 +369,7 @@ export default function InvitationView({
     border: isDark ? "1.5px solid var(--primary)" : "1px solid var(--accent)",
   };
 
-  /* Helper blok Amplop & Ucapan yang ikut menyesuaikan gaya tiap template */
+  /* Helper blok Amplop Digital */
   const renderGiftsBlock = () => {
     if (giftItems.length === 0) return null;
     return (
@@ -303,7 +388,10 @@ export default function InvitationView({
             kasih, dapat melalui:
           </p>
           {giftItems.map((g, i) =>
-            id === "royal-ivory" || id === "celestial-love" ? (
+            id === "royal-ivory" ||
+            id === "celestial-love" ||
+            id === "premium-2" ||
+            id === "blue-blossom" ? (
               <div
                 key={i}
                 className="mb-4 rounded-3xl p-5 text-white shadow-lg"
@@ -311,8 +399,15 @@ export default function InvitationView({
                   background:
                     id === "royal-ivory"
                       ? "linear-gradient(135deg, #2d2419 0%, #6e5430 60%, #9e7b47 100%)"
-                      : "linear-gradient(135deg, #090d1a 0%, #1d2947 65%, #8a6d1f 100%)",
-                  border: "1px solid rgba(212,175,55,0.45)",
+                      : id === "premium-2"
+                        ? "linear-gradient(135deg, #0b0a09 0%, #241e16 55%, #8a6d3b 100%)"
+                        : id === "blue-blossom"
+                          ? "linear-gradient(135deg, #1b3d63 0%, #2d5d8f 55%, #5b93c9 100%)"
+                          : "linear-gradient(135deg, #090d1a 0%, #1d2947 65%, #8a6d1f 100%)",
+                  border:
+                    id === "blue-blossom"
+                      ? "1px solid rgba(255,255,255,0.35)"
+                      : "1px solid rgba(214,180,117,0.45)",
                 }}
               >
                 <div className="flex items-center justify-between">
@@ -334,7 +429,7 @@ export default function InvitationView({
                   <button
                     onClick={() => handleCopy(g.number, i)}
                     className="flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold shadow-sm"
-                    style={{ color: "#1f1a14" }}
+                    style={{ color: "#192533" }}
                   >
                     {copied === i ? <Check size={14} /> : <Copy size={14} />}
                     {copied === i ? "Tersalin!" : "Salin"}
@@ -344,7 +439,7 @@ export default function InvitationView({
             ) : id === "timeless-snapshot" ? (
               <div
                 key={i}
-                className="mb-3 border-2 border-dashed bg-white p-4 font-mono text-left shadow-xs"
+                className="mb-3 border-2 border-dashed bg-white p-4 text-left font-mono shadow-xs"
                 style={{ borderColor: "var(--primary)" }}
               >
                 <div className="flex items-center justify-between border-b border-dashed pb-2 text-xs">
@@ -370,7 +465,7 @@ export default function InvitationView({
                 className={`mb-3 p-5 shadow-sm ${
                   id === "serein"
                     ? "rounded-none border-l-4 text-left"
-                    : id === "mildness"
+                    : id === "mildness" || id === "premium-3"
                       ? "rounded-[32px] text-center"
                       : "rounded-2xl text-center"
                 }`}
@@ -395,7 +490,13 @@ export default function InvitationView({
                 <p className="mt-1 text-xs opacity-75">a.n. {g.owner}</p>
                 <button
                   onClick={() => handleCopy(g.number, i)}
-                  className={`btn mt-3 ${id === "mildness" || id === "sakinah-blossom" ? "rounded-full px-6" : ""}`}
+                  className={`btn mt-3 ${
+                    id === "mildness" ||
+                    id === "sakinah-blossom" ||
+                    id === "premium-3"
+                      ? "rounded-full px-6"
+                      : ""
+                  }`}
                   style={{
                     background: "var(--primary)",
                     color: isDark ? "#19120d" : "#fff",
@@ -412,6 +513,7 @@ export default function InvitationView({
     );
   };
 
+  /* Helper blok Ucapan & Doa */
   const renderWishesBlock = () => (
     <section id="sec-ucapan" className="px-6 py-8">
       <Reveal>
@@ -426,7 +528,7 @@ export default function InvitationView({
           className={`space-y-2 p-4 ${
             id === "serein"
               ? "rounded-none border-t-2"
-              : id === "mildness"
+              : id === "mildness" || id === "premium-3"
                 ? "rounded-[32px]"
                 : "rounded-2xl"
           }`}
@@ -449,7 +551,15 @@ export default function InvitationView({
           />
           <button
             type="submit"
-            className={`btn w-full ${id === "royal-ivory" || id === "mildness" || id === "sakinah-blossom" ? "rounded-full" : ""}`}
+            className={`btn w-full ${
+              id === "royal-ivory" ||
+              id === "mildness" ||
+              id === "sakinah-blossom" ||
+              id === "premium-3" ||
+              id === "blue-blossom"
+                ? "rounded-full"
+                : ""
+            }`}
             style={{
               background: "var(--primary)",
               color: isDark ? "#19120d" : "#fff",
@@ -493,6 +603,7 @@ export default function InvitationView({
     </section>
   );
 
+  /* Helper blok Galeri */
   const renderGalleryBlock = () => {
     if (galleryItems.length === 0) return null;
     return (
@@ -534,11 +645,13 @@ export default function InvitationView({
                 <div
                   key={i}
                   className={`flex items-center justify-center overflow-hidden shadow-sm ${
-                    id === "sakinah-blossom" || id === "bloom-blue"
+                    id === "sakinah-blossom" ||
+                    id === "bloom-blue" ||
+                    id === "blue-blossom"
                       ? "rounded-t-full rounded-b-2xl"
-                      : id === "mildness"
+                      : id === "mildness" || id === "premium-3"
                         ? "rounded-tl-[28px] rounded-br-[28px]"
-                        : id === "royal-ivory"
+                        : id === "royal-ivory" || id === "premium-2"
                           ? "rounded-2xl p-1.5"
                           : "rounded-xl"
                   } ${i % 3 === 0 ? "col-span-2" : ""}`}
@@ -548,7 +661,12 @@ export default function InvitationView({
                           background: "#fff",
                           border: "1px solid var(--primary)",
                         }
-                      : cardStyle
+                      : id === "premium-2"
+                        ? {
+                            background: "#1a1816",
+                            border: "1px solid rgba(214,180,117,0.45)",
+                          }
+                        : cardStyle
                   }
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -558,7 +676,9 @@ export default function InvitationView({
                     referrerPolicy="no-referrer"
                     loading="lazy"
                     className={`w-full object-contain ${
-                      id === "royal-ivory" ? "rounded-xl" : ""
+                      id === "royal-ivory" || id === "premium-2"
+                        ? "rounded-xl"
+                        : ""
                     } ${i % 3 === 0 ? "max-h-64" : "max-h-40"}`}
                   />
                 </div>
@@ -580,7 +700,7 @@ export default function InvitationView({
         <audio ref={audioRef} src={musicSrc} loop preload="metadata" />
       )}
 
-      {/* ================= 13 VARIASI COVER DEPAN ================= */}
+      {/* ================= 16 VARIASI COVER DEPAN ================= */}
       {!opened ? (
         <>
           {/* 1. SAKINAH BLOSSOM */}
@@ -850,7 +970,7 @@ export default function InvitationView({
               className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-8 text-center`}
             >
               <div
-                className="w-full flex items-center justify-between border-b pb-2 text-[10px] font-mono uppercase tracking-widest opacity-70"
+                className="flex w-full items-center justify-between border-b pb-2 font-mono text-[10px] uppercase tracking-widest opacity-70"
                 style={{ borderColor: "var(--accent)" }}
               >
                 <span>NO. 01 — ARCHIVE</span>
@@ -858,7 +978,7 @@ export default function InvitationView({
               </div>
 
               <div
-                className="-rotate-2 bg-white p-3 pb-7 shadow-xl border"
+                className="-rotate-2 border bg-white p-3 pb-7 shadow-xl"
                 style={{ borderColor: "var(--accent)" }}
               >
                 <div className="h-56 w-52 overflow-hidden bg-gray-100">
@@ -1452,11 +1572,235 @@ export default function InvitationView({
               </div>
             </section>
           )}
+
+          {/* 14. PREMIUM-2 (Noir Luxe Charcoal & Champagne Gold Cover) */}
+          {id === "premium-2" && (
+            <section
+              id="cover"
+              className={`relative flex ${coverHeight} flex-col items-center justify-between overflow-hidden px-6 py-10 text-center`}
+            >
+              {coverSrc && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={coverSrc}
+                  alt="Cover"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 h-full w-full object-cover opacity-55"
+                />
+              )}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(14,13,12,0.72) 0%, rgba(14,13,12,0.32) 45%, #11100f 96%)",
+                }}
+              />
+              {/* Bingkai Sudut Emas Tipis */}
+              <div
+                className="pointer-events-none absolute inset-4 border"
+                style={{ borderColor: "rgba(214, 180, 117, 0.38)" }}
+              />
+
+              <div className="relative z-10 flex flex-col items-center">
+                <Crown size={18} style={{ color: "var(--primary)" }} />
+                <p
+                  className="mt-2 text-[10px] font-semibold uppercase tracking-[0.45em]"
+                  style={{ color: "var(--primary)" }}
+                >
+                  The Wedding Of
+                </p>
+              </div>
+
+              <div className="relative z-10 w-full">
+                <h1
+                  className="text-4xl tracking-wide"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  {inv.nickname}
+                </h1>
+                <p className="mt-2 text-xs tracking-[0.25em] opacity-80">
+                  {formatDateID(inv.akadDate)}
+                </p>
+
+                <div
+                  className="mt-7 rounded-2xl border px-5 py-5 backdrop-blur-md"
+                  style={{
+                    background: "rgba(22, 20, 18, 0.85)",
+                    borderColor: "rgba(214, 180, 117, 0.45)",
+                  }}
+                >
+                  <p className="text-[11px] uppercase tracking-widest opacity-65">
+                    Dear Mr./Mrs./Ms.
+                  </p>
+                  <p className="mt-1 text-lg font-semibold" style={head}>
+                    {guest || "Tamu Undangan"}
+                  </p>
+                  <button
+                    onClick={openInvitation}
+                    className="btn mt-4 w-full rounded-full font-semibold"
+                    style={{ background: "var(--primary)", color: "#11100f" }}
+                  >
+                    <MailOpen size={16} /> Buka Undangan
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 15. PREMIUM-3 (Sage Velvet Arch + Overlapping Monogram Seal Cover) */}
+          {id === "premium-3" && (
+            <section
+              className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-8 text-center`}
+            >
+              <div className="relative mt-2 w-full">
+                <div
+                  className="mx-auto h-64 w-52 overflow-hidden rounded-t-[130px] rounded-b-3xl border-4 bg-white shadow-md"
+                  style={{ borderColor: "#ffffff" }}
+                >
+                  {coverSrc && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={coverSrc}
+                      alt="Cover"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                </div>
+                {/* Segel Monogram Bertumpuk di Bawah Foto */}
+                <div
+                  className="mx-auto -mt-6 flex h-12 w-12 items-center justify-center rounded-full border-2 bg-white text-xs font-bold shadow-md"
+                  style={{
+                    borderColor: "var(--primary)",
+                    color: "var(--primary)",
+                    ...head,
+                  }}
+                >
+                  {initials || "W"}
+                </div>
+              </div>
+
+              <div className="my-2">
+                <p
+                  className="text-[10px] font-semibold uppercase tracking-[0.35em]"
+                  style={{ color: "var(--primary)" }}
+                >
+                  Save The Date
+                </p>
+                <h1
+                  className="mt-1 text-3xl font-bold"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  {inv.nickname}
+                </h1>
+                <p className="mt-1 text-xs opacity-75">
+                  {formatDateID(inv.akadDate)}
+                </p>
+              </div>
+
+              <div
+                className="w-full rounded-3xl border bg-white px-5 py-4 shadow-xs"
+                style={{ borderColor: "var(--accent)" }}
+              >
+                <p className="text-[11px] opacity-70">
+                  Kepada Yth. Bapak/Ibu/Saudara/i:
+                </p>
+                <p className="mt-0.5 text-base font-bold" style={head}>
+                  {guest || "Tamu Undangan"}
+                </p>
+                <button
+                  onClick={openInvitation}
+                  className="btn mt-3 w-full rounded-full"
+                  style={{ background: "var(--primary)", color: "#fff" }}
+                >
+                  <MailOpen size={16} /> Buka Undangan
+                </button>
+              </div>
+            </section>
+          )}
+
+          {/* 16. BLUE BLOSSOM (Porcelain White & Floral Hydrangea Corner Cover) */}
+          {id === "blue-blossom" && (
+            <section
+              className={`relative flex ${coverHeight} flex-col items-center justify-between overflow-hidden px-6 py-9 text-center`}
+              style={{
+                background:
+                  "linear-gradient(180deg, #e5eff9 0%, #f8fbff 52%, #e5eff9 100%)",
+              }}
+            >
+              <BlueBlossomCorner position="top-left" />
+              <BlueBlossomCorner position="bottom-right" />
+
+              <div
+                className="pointer-events-none absolute inset-4 rounded-t-[170px] rounded-b-3xl border"
+                style={{ borderColor: "rgba(45, 93, 143, 0.28)" }}
+              />
+
+              <div className="relative z-10 mt-3">
+                <p
+                  className="text-[10px] font-semibold uppercase tracking-[0.38em]"
+                  style={{ color: "var(--primary)" }}
+                >
+                  The Wedding Of
+                </p>
+              </div>
+
+              <div className="relative z-10 my-2">
+                <div
+                  className="mx-auto h-52 w-44 overflow-hidden rounded-[50%] border-4 bg-white p-1.5 shadow-md"
+                  style={{ borderColor: "var(--accent)" }}
+                >
+                  {coverSrc && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={coverSrc}
+                      alt="Cover"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full rounded-[50%] object-cover"
+                    />
+                  )}
+                </div>
+                <h1
+                  className="mt-4 text-3xl font-bold"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  {inv.nickname}
+                </h1>
+                <p
+                  className="mt-1 text-xs font-medium"
+                  style={{ color: "var(--primary)" }}
+                >
+                  {formatDateID(inv.akadDate)}
+                </p>
+              </div>
+
+              <div
+                className="relative z-10 w-full rounded-3xl border bg-white/90 px-5 py-4 shadow-md backdrop-blur-xs"
+                style={{ borderColor: "var(--accent)" }}
+              >
+                <p className="text-[11px] opacity-75">
+                  Kepada Yth. Bapak/Ibu/Saudara/i:
+                </p>
+                <p
+                  className="mt-0.5 text-base font-bold"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  {guest || "Tamu Undangan"}
+                </p>
+                <button
+                  onClick={openInvitation}
+                  className="btn mt-3 w-full rounded-full shadow-xs"
+                  style={{ background: "var(--primary)", color: "#fff" }}
+                >
+                  <MailOpen size={16} /> Buka Undangan
+                </button>
+              </div>
+            </section>
+          )}
         </>
       ) : (
-        /* ================= 13 ARSITEKTUR ISI UNDANGAN BERBEDA ================= */
+        /* ================= 16 ARSITEKTUR ISI UNDANGAN BERBEDA ================= */
         <div className="fade-in relative pb-24">
-          {/* Bingkai penuh keliling khusus Crimson Heritage */}
           {id === "crimson-heritage" && (
             <div
               className="pointer-events-none absolute inset-2.5 border-2"
@@ -1478,9 +1822,7 @@ export default function InvitationView({
             </button>
           )}
 
-          {/* ============================================================
-              LAYOUT A: SAKINAH BLOSSOM (Kubah Mihrab & Jadwal Menyatu)
-             ============================================================ */}
+          {/* LAYOUT 1: SAKINAH BLOSSOM */}
           {id === "sakinah-blossom" && (
             <>
               <section className="px-6 pb-6 pt-11 text-center">
@@ -1520,7 +1862,6 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Pilar Mihrab Berdampingan */}
               <section id="sec-mempelai" className="px-5 py-6 text-center">
                 <h3
                   className="mb-5 text-2xl"
@@ -1566,7 +1907,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Kartu Walimatul Ursy Terpadu */}
               <section id="sec-acara" className="px-6 py-6 text-center">
                 <div
                   className="rounded-3xl border-2 bg-white p-6 shadow-sm"
@@ -1640,9 +1980,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT B: CELESTIAL LOVE (Starlight Constellation & Left Accent)
-             ============================================================ */}
+          {/* LAYOUT 2: CELESTIAL LOVE */}
           {id === "celestial-love" && (
             <>
               <section className="px-6 pb-6 pt-12 text-center">
@@ -1680,8 +2018,6 @@ export default function InvitationView({
                     />
                   </div>
                 )}
-
-                {/* Countdown diletakkan tepat di bawah Hero */}
                 <div
                   className="mt-7 rounded-2xl border p-4"
                   style={{
@@ -1693,7 +2029,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Mempelai Terhubung Garis Konstelasi */}
               <section id="sec-mempelai" className="px-6 py-6 text-center">
                 <div className="flex flex-col items-center">
                   <div
@@ -1747,7 +2082,6 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Jadwal Rata Kiri dengan Garis Emas */}
               <section id="sec-acara" className="space-y-4 px-6 py-6">
                 <h3
                   className="text-center text-2xl"
@@ -1805,9 +2139,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT C: CRIMSON HERITAGE (Royal Double-Border & 2-Col Decree)
-             ============================================================ */}
+          {/* LAYOUT 3: CRIMSON HERITAGE */}
           {id === "crimson-heritage" && (
             <>
               <section className="px-7 pb-6 pt-12 text-center">
@@ -1844,7 +2176,6 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Plakat Mempelai Emas */}
               <section id="sec-mempelai" className="px-7 py-6 text-center">
                 <div
                   className="border-y-2 py-6"
@@ -1881,7 +2212,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Dekrit Jadwal 2 Kolom Berdampingan */}
               <section id="sec-acara" className="px-7 py-6 text-center">
                 <h3
                   className="mb-4 text-2xl"
@@ -1962,9 +2292,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT D: SEREIN (Asymmetric Left-Aligned Editorial Magazine)
-             ============================================================ */}
+          {/* LAYOUT 4: SEREIN */}
           {id === "serein" && (
             <>
               <section className="px-6 pb-6 pt-12 text-left">
@@ -1996,7 +2324,6 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Mempelai Editorial Horizontal Split */}
               <section id="sec-mempelai" className="px-6 py-6 text-left">
                 <p
                   className="border-b pb-2 text-[10px] font-bold uppercase tracking-[0.3em]"
@@ -2027,7 +2354,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Jadwal Bergaya Tabel Arsitektural */}
               <section id="sec-acara" className="px-6 py-6 text-left">
                 <p
                   className="border-b pb-2 text-[10px] font-bold uppercase tracking-[0.3em]"
@@ -2108,9 +2434,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT E: TIMELESS SNAPSHOT (Film Roll, Galeri di Atas, Boarding Ticket)
-             ============================================================ */}
+          {/* LAYOUT 5: TIMELESS SNAPSHOT */}
           {id === "timeless-snapshot" && (
             <>
               <section className="px-6 pb-6 pt-10 text-center">
@@ -2142,10 +2466,8 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Galeri Polaroid Muncul Lebih Awal */}
               {renderGalleryBlock()}
 
-              {/* Kartu Mempelai Gaya Stamp */}
               <section id="sec-mempelai" className="px-6 py-6">
                 <div className="grid grid-cols-2 gap-3 font-mono">
                   <div className="border-2 bg-white p-4 text-left shadow-xs">
@@ -2179,7 +2501,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Jadwal Bergaya Boarding / Cinema Ticket */}
               <section id="sec-acara" className="px-6 py-6">
                 {[
                   {
@@ -2242,9 +2563,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT F: MILDNESS (Organic Pebble & Alternating Left-Right Cards)
-             ============================================================ */}
+          {/* LAYOUT 6: MILDNESS */}
           {id === "mildness" && (
             <>
               <section className="px-6 pb-6 pt-12 text-center">
@@ -2276,7 +2595,6 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Mempelai Selang-Seling Kiri dan Kanan */}
               <section id="sec-mempelai" className="space-y-4 py-6">
                 <div
                   className="mr-8 rounded-r-full border bg-white py-5 pl-6 pr-8 text-left shadow-xs"
@@ -2371,9 +2689,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT G: SNAP PHOTO (High-Fashion Lookbook & Contrast Blocks)
-             ============================================================ */}
+          {/* LAYOUT 7: SNAP PHOTO */}
           {id === "snap-photo" && (
             <>
               <section className="pb-6">
@@ -2399,7 +2715,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Spread Majalah Bernomor 01 / 02 */}
               <section id="sec-mempelai" className="px-6 py-6 text-left">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="border-t-2 border-black pt-3">
@@ -2430,7 +2745,6 @@ export default function InvitationView({
 
               {renderGalleryBlock()}
 
-              {/* Blok Jadwal Kontras Putih vs Hitam */}
               <section id="sec-acara" className="px-6 py-6">
                 <div className="overflow-hidden rounded-3xl shadow-md">
                   <div className="bg-white p-6 text-left">
@@ -2482,9 +2796,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT H: ELEGANT LIGHT (Ultra-Clean Fine Art & Giant '&' Watermark)
-             ============================================================ */}
+          {/* LAYOUT 8: ELEGANT LIGHT */}
           {id === "elegant-light" && (
             <>
               <section className="px-8 pb-8 pt-14 text-center">
@@ -2524,7 +2836,6 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Mempelai dengan Watermark '&' Raksasa Tanpa Kotak */}
               <section
                 id="sec-mempelai"
                 className="relative px-8 py-10 text-center"
@@ -2561,7 +2872,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Jadwal Borderless 2 Kolom dengan Garis Pemisah Tipis */}
               <section id="sec-acara" className="px-6 py-8 text-center">
                 <div
                   className="grid grid-cols-2 divide-x border-y py-6"
@@ -2616,9 +2926,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT I: BLOOM BLUE (Delft Porcelain Cameo Medallions)
-             ============================================================ */}
+          {/* LAYOUT 9: BLOOM BLUE */}
           {id === "bloom-blue" && (
             <>
               <section className="px-6 pb-6 pt-12 text-center">
@@ -2755,9 +3063,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT J: WAYANG (Serat Keraton Jawa & Joglo Plaques)
-             ============================================================ */}
+          {/* LAYOUT 10: WAYANG */}
           {id === "wayang" && (
             <>
               <section className="px-6 pb-6 pt-12 text-center">
@@ -2890,9 +3196,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT K: WINTER BLUE (Modern Bento Grid & Frosted Glass)
-             ============================================================ */}
+          {/* LAYOUT 11: WINTER BLUE */}
           {id === "winter-blue" && (
             <>
               <section className="px-5 pb-4 pt-10 text-center">
@@ -2925,7 +3229,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Bento Grid 2 Kolom Mempelai + Countdown */}
               <section id="sec-mempelai" className="space-y-3 px-5 py-3">
                 <div className="grid grid-cols-2 gap-3 text-left">
                   <div className="rounded-3xl border border-white bg-white/85 p-4 shadow-xs">
@@ -3020,9 +3323,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT L: ROYAL IVORY (WebsiteInvite Cathedral Arch & VIP Cards)
-             ============================================================ */}
+          {/* LAYOUT 12: ROYAL IVORY */}
           {id === "royal-ivory" && (
             <>
               <section className="pb-6">
@@ -3253,9 +3554,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* ============================================================
-              LAYOUT M: ROMANTIC BOTANICAL (Greenhouse Pavilion & Leaf Crest)
-             ============================================================ */}
+          {/* LAYOUT 13: ROMANTIC BOTANICAL */}
           {id === "romantic-botanical" && (
             <>
               <section className="px-6 pb-6 pt-12 text-center">
@@ -3281,7 +3580,7 @@ export default function InvitationView({
                     src={coverSrc}
                     alt={inv.nickname}
                     referrerPolicy="no-referrer"
-                    className="mx-auto mt-6 h-64 w-56 rounded-t-full border-4 bg-white p-1 object-cover shadow-md"
+                    className="mx-auto mt-6 h-64 w-56 rounded-t-full border-4 bg-white object-cover p-1 shadow-md"
                     style={{ borderColor: "var(--accent)" }}
                   />
                 )}
@@ -3374,6 +3673,514 @@ export default function InvitationView({
             </>
           )}
 
+          {/* LAYOUT 14: PREMIUM-2 (Noir Luxe Dark Editorial & Staggered Gold Cards) */}
+          {id === "premium-2" && (
+            <>
+              <section className="pb-6">
+                <div className="relative h-[420px] w-full overflow-hidden">
+                  {coverSrc ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={coverSrc}
+                      alt={inv.nickname}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover opacity-75"
+                    />
+                  ) : (
+                    <div
+                      className="h-full w-full"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #1d1a16 0%, #11100f 100%)",
+                      }}
+                    />
+                  )}
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(17,16,15,0.55) 0%, rgba(17,16,15,0.15) 45%, #11100f 100%)",
+                    }}
+                  />
+                  <div className="absolute inset-x-0 top-7 flex justify-center">
+                    <span
+                      className="rounded-full border px-4 py-1 text-[10px] uppercase tracking-[0.4em] backdrop-blur-xs"
+                      style={{
+                        borderColor: "rgba(214,180,117,0.45)",
+                        color: "var(--primary)",
+                      }}
+                    >
+                      The Wedding Celebration
+                    </span>
+                  </div>
+                  <div className="absolute inset-x-0 bottom-6 px-6 text-center">
+                    <h2
+                      className="text-4xl tracking-wide"
+                      style={{ ...head, color: "var(--primary)" }}
+                    >
+                      {inv.nickname}
+                    </h2>
+                    <p className="mt-1 text-xs tracking-[0.25em] opacity-75">
+                      {formatDateID(inv.akadDate)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Countdown Dark Gold tepat di bawah Hero */}
+                <div className="px-6">
+                  <div
+                    className="rounded-2xl border p-4"
+                    style={{
+                      background: "var(--surface)",
+                      borderColor: "rgba(214,180,117,0.35)",
+                    }}
+                  >
+                    <Countdown date={inv.akadDate} time={inv.akadTime} />
+                  </div>
+                </div>
+
+                {inv.quote && (
+                  <p className="mt-6 px-7 text-center text-xs italic leading-relaxed opacity-80">
+                    “{inv.quote}”
+                  </p>
+                )}
+              </section>
+
+              {/* Kartu Mempelai Bertingkat Kiri-Kanan */}
+              <section id="sec-mempelai" className="space-y-4 px-6 py-6">
+                <div
+                  className="mr-5 rounded-2xl border p-5 text-left"
+                  style={{
+                    background: "var(--surface)",
+                    borderColor: "rgba(214,180,117,0.4)",
+                  }}
+                >
+                  <p
+                    className="text-[10px] font-semibold uppercase tracking-[0.35em]"
+                    style={{ color: "var(--primary)" }}
+                  >
+                    The Groom
+                  </p>
+                  <p className="mt-1.5 text-2xl" style={head}>
+                    {inv.groomName}
+                  </p>
+                  <p className="mt-1 text-xs opacity-70">{inv.groomParents}</p>
+                </div>
+
+                <div
+                  className="ml-5 rounded-2xl border p-5 text-right"
+                  style={{
+                    background: "var(--surface)",
+                    borderColor: "rgba(214,180,117,0.4)",
+                  }}
+                >
+                  <p
+                    className="text-[10px] font-semibold uppercase tracking-[0.35em]"
+                    style={{ color: "var(--primary)" }}
+                  >
+                    The Bride
+                  </p>
+                  <p className="mt-1.5 text-2xl" style={head}>
+                    {inv.brideName}
+                  </p>
+                  <p className="mt-1 text-xs opacity-70">{inv.brideParents}</p>
+                </div>
+              </section>
+
+              {/* Jadwal Mewah Beraksen Emas */}
+              <section id="sec-acara" className="space-y-4 px-6 py-6">
+                {[
+                  {
+                    title: "Akad Nikah",
+                    date: inv.akadDate,
+                    time: inv.akadTime,
+                  },
+                  {
+                    title: "Resepsi",
+                    date: inv.resepsiDate,
+                    time: inv.resepsiTime,
+                  },
+                ].map((ev) => (
+                  <div
+                    key={ev.title}
+                    className="rounded-3xl border p-6 text-center"
+                    style={{
+                      background: "var(--surface)",
+                      borderColor: "rgba(214,180,117,0.45)",
+                    }}
+                  >
+                    <p
+                      className="text-2xl"
+                      style={{ ...head, color: "var(--primary)" }}
+                    >
+                      {ev.title}
+                    </p>
+                    <TemplateDivider id="premium-2" color={theme.primary} />
+                    <p className="text-xs font-medium tracking-wider">
+                      {formatDateID(ev.date)} • {ev.time} WIB
+                    </p>
+                    <p className="mt-4 text-sm font-bold">{inv.venue}</p>
+                    <p className="mt-1 text-xs opacity-70">{inv.address}</p>
+                    <a
+                      href={mapsAkad}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn mt-5 rounded-full px-6 font-semibold"
+                      style={{ background: "var(--primary)", color: "#11100f" }}
+                    >
+                      <MapPin size={15} /> Google Maps
+                    </a>
+                  </div>
+                ))}
+              </section>
+
+              {renderGalleryBlock()}
+              {renderGiftsBlock()}
+              {renderWishesBlock()}
+            </>
+          )}
+
+          {/* LAYOUT 15: PREMIUM-3 (Sage Velvet Arch + Overlapping Seal & Layered Cards) */}
+          {id === "premium-3" && (
+            <>
+              <section className="px-6 pb-6 pt-10 text-center">
+                <div className="relative">
+                  {coverSrc && (
+                    <div
+                      className="mx-auto h-64 w-52 overflow-hidden rounded-t-[130px] rounded-b-3xl border-4 bg-white shadow-md"
+                      style={{ borderColor: "#ffffff" }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverSrc}
+                        alt={inv.nickname}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div
+                    className="mx-auto -mt-6 flex h-12 w-12 items-center justify-center rounded-full border-2 bg-white text-xs font-bold shadow-md"
+                    style={{
+                      borderColor: "var(--primary)",
+                      color: "var(--primary)",
+                      ...head,
+                    }}
+                  >
+                    {initials || "W"}
+                  </div>
+                </div>
+
+                <h2
+                  className="mt-4 text-4xl font-bold"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  {inv.nickname}
+                </h2>
+                {inv.quote && (
+                  <div
+                    className="mt-5 rounded-3xl border bg-white p-5 text-xs italic leading-relaxed shadow-xs"
+                    style={{ borderColor: "var(--accent)" }}
+                  >
+                    “{inv.quote}”
+                  </div>
+                )}
+              </section>
+
+              {/* Kartu Mempelai Vertikal dengan Lencana Inisial */}
+              <section
+                id="sec-mempelai"
+                className="space-y-4 px-6 py-6 text-center"
+              >
+                {[
+                  {
+                    role: "The Groom",
+                    name: inv.groomName,
+                    parents: inv.groomParents,
+                  },
+                  {
+                    role: "The Bride",
+                    name: inv.brideName,
+                    parents: inv.brideParents,
+                  },
+                ].map((person) => (
+                  <div
+                    key={person.role}
+                    className="rounded-3xl border bg-white p-6 shadow-xs"
+                    style={{ borderColor: "var(--accent)" }}
+                  >
+                    <span
+                      className="rounded-full px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white"
+                      style={{ background: "var(--primary)" }}
+                    >
+                      {person.role}
+                    </span>
+                    <p
+                      className="mt-3 text-2xl font-bold"
+                      style={{ ...head, color: "var(--primary)" }}
+                    >
+                      {person.name}
+                    </p>
+                    <p className="mt-1.5 text-xs leading-relaxed opacity-75">
+                      {person.parents}
+                    </p>
+                  </div>
+                ))}
+              </section>
+
+              {/* Countdown Sage Olive Banner */}
+              <section className="px-6 py-4">
+                <div
+                  className="rounded-3xl p-5 text-center text-white shadow-md"
+                  style={{ background: "var(--primary)" }}
+                >
+                  <p className="mb-3 text-[10px] uppercase tracking-[0.35em] opacity-85">
+                    Counting Down The Days
+                  </p>
+                  <Countdown date={inv.akadDate} time={inv.akadTime} />
+                </div>
+              </section>
+
+              {/* Jadwal dengan Efek Lapisan Sage Offset */}
+              <section
+                id="sec-acara"
+                className="space-y-5 px-6 py-6 text-center"
+              >
+                {[
+                  {
+                    title: "Akad Nikah",
+                    date: inv.akadDate,
+                    time: inv.akadTime,
+                  },
+                  {
+                    title: "Resepsi",
+                    date: inv.resepsiDate,
+                    time: inv.resepsiTime,
+                  },
+                ].map((ev) => (
+                  <div
+                    key={ev.title}
+                    className="rounded-3xl border-b-4 border-r-4 border bg-white p-6 shadow-xs"
+                    style={{
+                      borderColor: "var(--accent)",
+                      borderBottomColor: "var(--primary)",
+                      borderRightColor: "var(--primary)",
+                    }}
+                  >
+                    <p
+                      className="text-2xl font-bold"
+                      style={{ ...head, color: "var(--primary)" }}
+                    >
+                      {ev.title}
+                    </p>
+                    <p className="mt-2 text-xs font-semibold">
+                      {formatDateID(ev.date)} • {ev.time} WIB
+                    </p>
+                    <p className="mt-3 text-sm font-bold">{inv.venue}</p>
+                    <p className="mt-1 text-xs opacity-75">{inv.address}</p>
+                    <a
+                      href={mapsAkad}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn mt-4 rounded-full px-6"
+                      style={{ background: "var(--primary)", color: "#fff" }}
+                    >
+                      <MapPin size={15} /> Google Maps
+                    </a>
+                  </div>
+                ))}
+              </section>
+
+              {renderGalleryBlock()}
+              {renderGiftsBlock()}
+              {renderWishesBlock()}
+            </>
+          )}
+
+          {/* LAYOUT 16: BLUE BLOSSOM (Porcelain White & Floral Hydrangea Bouquets) */}
+          {id === "blue-blossom" && (
+            <>
+              <section
+                className="relative overflow-hidden px-6 pb-8 pt-12 text-center"
+                style={{
+                  background:
+                    "linear-gradient(180deg, #e5eff9 0%, #f0f6fc 100%)",
+                }}
+              >
+                <BlueBlossomCorner position="top-left" />
+                <p
+                  className="relative z-10 text-[10px] font-semibold uppercase tracking-[0.35em]"
+                  style={{ color: "var(--primary)" }}
+                >
+                  The Wedding Of
+                </p>
+                <h2
+                  className="relative z-10 mt-2 text-4xl font-bold"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  {inv.nickname}
+                </h2>
+                {coverSrc && (
+                  <div
+                    className="relative z-10 mx-auto mt-6 h-60 w-48 overflow-hidden rounded-[50%] border-4 bg-white p-1.5 shadow-md"
+                    style={{ borderColor: "var(--accent)" }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverSrc}
+                      alt={inv.nickname}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full rounded-[50%] object-cover"
+                    />
+                  </div>
+                )}
+                {inv.quote && (
+                  <div
+                    className="relative z-10 mt-6 rounded-3xl border bg-white/95 p-5 text-xs italic leading-relaxed shadow-xs"
+                    style={{ borderColor: "var(--accent)" }}
+                  >
+                    “{inv.quote}”
+                    <TemplateDivider id="blue-blossom" color={theme.primary} />
+                  </div>
+                )}
+              </section>
+
+              {/* Kartu Mempelai Kubah Porselen */}
+              <section id="sec-mempelai" className="px-6 py-6 text-center">
+                <p
+                  className="text-[10px] font-semibold uppercase tracking-[0.35em]"
+                  style={{ color: "var(--primary)" }}
+                >
+                  Bride & Groom
+                </p>
+                <h3
+                  className="mt-1 text-2xl font-bold"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  Mempelai
+                </h3>
+                <div className="mt-5 space-y-4">
+                  {[
+                    {
+                      badge: "Mempelai Pria",
+                      name: inv.groomName,
+                      parents: inv.groomParents,
+                    },
+                    {
+                      badge: "Mempelai Wanita",
+                      name: inv.brideName,
+                      parents: inv.brideParents,
+                    },
+                  ].map((person) => (
+                    <div
+                      key={person.badge}
+                      className="rounded-t-[100px] rounded-b-3xl border-2 bg-white px-6 pb-6 pt-9 shadow-xs"
+                      style={{ borderColor: "var(--accent)" }}
+                    >
+                      <span
+                        className="rounded-full px-3.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-white"
+                        style={{ background: "var(--primary)" }}
+                      >
+                        {person.badge}
+                      </span>
+                      <p
+                        className="mt-3 text-2xl font-bold"
+                        style={{ ...head, color: "var(--primary)" }}
+                      >
+                        {person.name}
+                      </p>
+                      <p className="mt-1.5 text-xs leading-relaxed opacity-75">
+                        {person.parents}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Countdown Dusty Blue */}
+              <section className="px-6 py-4">
+                <div
+                  className="rounded-3xl p-6 text-center text-white shadow-md"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #244b75 0%, #3d74ad 100%)",
+                  }}
+                >
+                  <p className="text-[10px] uppercase tracking-[0.35em] opacity-90">
+                    Save The Date
+                  </p>
+                  <h3 className="mb-4 mt-1 text-2xl" style={head}>
+                    Menuju Hari Bahagia
+                  </h3>
+                  <div className="rounded-2xl bg-white/15 p-3">
+                    <Countdown date={inv.akadDate} time={inv.akadTime} />
+                  </div>
+                </div>
+              </section>
+
+              {/* Rangkaian Acara Beraksen Bunga Biru */}
+              <section
+                id="sec-acara"
+                className="space-y-4 px-6 py-6 text-center"
+              >
+                {[
+                  {
+                    title: "Akad Nikah",
+                    date: inv.akadDate,
+                    time: inv.akadTime,
+                  },
+                  {
+                    title: "Resepsi",
+                    date: inv.resepsiDate,
+                    time: inv.resepsiTime,
+                  },
+                ].map((ev) => (
+                  <div
+                    key={ev.title}
+                    className="relative overflow-hidden rounded-3xl border bg-white p-6 shadow-xs"
+                    style={{ borderColor: "var(--accent)" }}
+                  >
+                    <p
+                      className="text-2xl font-bold"
+                      style={{ ...head, color: "var(--primary)" }}
+                    >
+                      {ev.title}
+                    </p>
+                    <TemplateDivider id="blue-blossom" color={theme.primary} />
+                    <p className="flex items-center justify-center gap-2 text-sm font-medium">
+                      <CalendarDays
+                        size={15}
+                        style={{ color: "var(--primary)" }}
+                      />
+                      {formatDateID(ev.date)}
+                    </p>
+                    <p className="mt-1.5 flex items-center justify-center gap-2 text-sm">
+                      <Clock size={15} style={{ color: "var(--primary)" }} />
+                      Pukul {ev.time} WIB
+                    </p>
+                    <p className="mt-4 text-sm font-bold">{inv.venue}</p>
+                    <p className="mt-1 text-xs leading-relaxed opacity-75">
+                      {inv.address}
+                    </p>
+                    <a
+                      href={mapsAkad}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn mt-5 rounded-full px-6"
+                      style={{ background: "var(--primary)", color: "#fff" }}
+                    >
+                      <MapPin size={15} /> Buka Google Maps
+                    </a>
+                  </div>
+                ))}
+              </section>
+
+              {renderGalleryBlock()}
+              {renderGiftsBlock()}
+              {renderWishesBlock()}
+            </>
+          )}
+
           {/* ================= FOOTER UMUM ================= */}
           <footer className="px-6 pb-6 pt-8 text-center">
             <p className="text-xs opacity-70">
@@ -3395,7 +4202,10 @@ export default function InvitationView({
                   ? "sticky bottom-3 mx-auto"
                   : "fixed bottom-4 left-1/2 -translate-x-1/2"
               } z-40 flex w-fit items-center gap-4 rounded-full px-5 py-2.5 shadow-xl`}
-              style={{ background: "var(--primary)", color: "#fff" }}
+              style={{
+                background: "var(--primary)",
+                color: id === "premium-2" ? "#11100f" : "#fff",
+              }}
             >
               <button
                 onClick={() => scrollToSection("sec-mempelai")}
