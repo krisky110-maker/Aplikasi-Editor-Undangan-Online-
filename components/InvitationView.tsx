@@ -112,14 +112,19 @@ function TemplateDivider({ id, color }: { id: TemplateId; color: string }) {
     );
   }
 
-  if (id === "sakinah-blossom" || id === "bloom-blue" || id === "mildness") {
+  if (
+    id === "sakinah-blossom" ||
+    id === "bloom-blue" ||
+    id === "mildness" ||
+    id === "romantic-botanical"
+  ) {
     return (
       <div
         className="my-5 flex items-center justify-center gap-2"
         style={{ color }}
       >
         <span
-          className="h-[1px] w-10 opacity-35"
+          className="h-[1px] w-12 opacity-35"
           style={{ background: color }}
         />
         <svg width="28" height="16" viewBox="0 0 28 16" fill="none">
@@ -132,7 +137,7 @@ function TemplateDivider({ id, color }: { id: TemplateId; color: string }) {
           />
         </svg>
         <span
-          className="h-[1px] w-10 opacity-35"
+          className="h-[1px] w-12 opacity-35"
           style={{ background: color }}
         />
       </div>
@@ -279,7 +284,7 @@ export default function InvitationView({
         <audio ref={audioRef} src={musicSrc} loop preload="metadata" />
       )}
 
-      {/* ================= 11 VARIASI COVER DEPAN ================= */}
+      {/* ================= 12 VARIASI COVER DEPAN ================= */}
       {!opened ? (
         <>
           {/* 1. SAKINAH BLOSSOM (Kubah Islami & Floral Pastel) */}
@@ -970,6 +975,85 @@ export default function InvitationView({
               </div>
             </section>
           )}
+
+          {/* 12. ROMANTIC BOTANICAL (Ellya Style — Full Cover, Bingkai Lengkung & Glassmorphism) */}
+          {id === "romantic-botanical" && (
+            <section
+              className={`relative flex ${coverHeight} flex-col items-center justify-between px-5 py-8 text-center`}
+            >
+              {coverSrc && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={coverSrc}
+                  alt="Cover"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(28,21,16,0.48) 0%, rgba(28,21,16,0.25) 45%, rgba(28,21,16,0.72) 100%)",
+                }}
+              />
+              <div
+                className="pointer-events-none absolute inset-3 rounded-[28px] border"
+                style={{ borderColor: "rgba(255,255,255,0.35)" }}
+              />
+
+              {/* Header Atas */}
+              <div className="relative z-10 pt-2 text-white">
+                <p className="text-[10px] font-medium uppercase tracking-[0.42em] opacity-90">
+                  The Wedding Of
+                </p>
+                <h1 className="mt-2 text-4xl drop-shadow-sm" style={head}>
+                  {inv.nickname}
+                </h1>
+                <span className="mt-2 inline-block rounded-full border border-white/35 bg-white/15 px-3.5 py-1 text-[11px] tracking-wider backdrop-blur-xs">
+                  {formatDateID(inv.akadDate)}
+                </span>
+              </div>
+
+              {/* Bingkai Foto Lengkung Tengah */}
+              <div className="relative z-10 my-3">
+                <div className="mx-auto h-48 w-40 overflow-hidden rounded-t-full border-2 border-white/80 bg-white/20 p-1 shadow-2xl backdrop-blur-xs">
+                  {coverSrc && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={coverSrc}
+                      alt={inv.nickname}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full rounded-t-full object-cover"
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* Kartu Tamu Glassmorphism */}
+              <div
+                className="relative z-10 w-full rounded-3xl border border-white/70 bg-white/88 px-5 py-4 shadow-2xl backdrop-blur-md"
+                style={{ color: "var(--text)" }}
+              >
+                <p className="text-[11px] opacity-75">
+                  Kepada Yth. Bapak/Ibu/Saudara/i:
+                </p>
+                <p
+                  className="mt-0.5 text-lg font-bold"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  {guest || "Tamu Undangan"}
+                </p>
+                <button
+                  onClick={openInvitation}
+                  className="btn mt-3.5 w-full rounded-full py-2.5 shadow-md"
+                  style={{ background: "var(--primary)", color: "#fff" }}
+                >
+                  <MailOpen size={16} /> Buka Undangan
+                </button>
+              </div>
+            </section>
+          )}
         </>
       ) : (
         /* ================= ISI UNDANGAN SETELAH DIBUKA ================= */
@@ -989,9 +1073,9 @@ export default function InvitationView({
           )}
 
           {/* HERO SECTION */}
-          {id === "snap-photo" ? (
+          {id === "snap-photo" || id === "romantic-botanical" ? (
             <section className="pb-6">
-              <div className="relative h-72 w-full">
+              <div className="relative h-80 w-full">
                 {coverSrc && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -1001,14 +1085,19 @@ export default function InvitationView({
                     className="h-full w-full object-cover"
                   />
                 )}
-                <div className="absolute inset-0 bg-black/30" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45" />
               </div>
               <div
-                className="relative mx-4 -mt-12 rounded-3xl p-6 text-center shadow-lg"
+                className="relative mx-4 -mt-14 rounded-3xl p-6 text-center shadow-lg"
                 style={cardStyle}
               >
-                <p className="text-[10px] uppercase tracking-[0.35em] opacity-70">
-                  The Wedding Of
+                <p
+                  className="text-[10px] font-semibold uppercase tracking-[0.35em]"
+                  style={{ color: "var(--primary)" }}
+                >
+                  {id === "romantic-botanical"
+                    ? "The Wedding Celebration"
+                    : "The Wedding Of"}
                 </p>
                 <h2
                   className="mt-2 text-3xl"
@@ -1446,7 +1535,8 @@ export default function InvitationView({
           {(id === "serein" ||
             id === "mildness" ||
             id === "snap-photo" ||
-            id === "winter-blue") && (
+            id === "winter-blue" ||
+            id === "romantic-botanical") && (
             <nav
               className={`${
                 embedded
