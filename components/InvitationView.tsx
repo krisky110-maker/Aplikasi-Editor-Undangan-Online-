@@ -6,9 +6,11 @@ import {
   Check,
   Clock,
   Copy,
+  CreditCard,
   Gift,
   Heart,
   Image as ImageIcon,
+  Leaf,
   MailOpen,
   MapPin,
   MessageSquareHeart,
@@ -37,6 +39,39 @@ interface Props {
   guest?: string;
   embedded?: boolean;
 }
+
+const DARK_TEMPLATES: readonly TemplateId[] = [
+  "celestial-love",
+  "crimson-heritage",
+  "wayang",
+];
+
+const BOTANICAL_ARCH_TEMPLATES: readonly TemplateId[] = [
+  "sakinah-blossom",
+  "bloom-blue",
+  "mildness",
+  "romantic-botanical",
+];
+
+const EDITORIAL_SPLIT_TEMPLATES: readonly TemplateId[] = [
+  "serein",
+  "elegant-light",
+  "winter-blue",
+];
+
+const MAGAZINE_TEMPLATES: readonly TemplateId[] = [
+  "timeless-snapshot",
+  "snap-photo",
+];
+
+const DOCK_TEMPLATES: readonly TemplateId[] = [
+  "serein",
+  "mildness",
+  "snap-photo",
+  "winter-blue",
+  "royal-ivory",
+  "romantic-botanical",
+];
 
 function TemplateDivider({ id, color }: { id: TemplateId; color: string }) {
   if (id === "wayang") {
@@ -68,6 +103,28 @@ function TemplateDivider({ id, color }: { id: TemplateId; color: string }) {
         </svg>
         <span
           className="h-[1px] w-12 opacity-40"
+          style={{ background: color }}
+        />
+      </div>
+    );
+  }
+
+  if (id === "royal-ivory") {
+    return (
+      <div
+        className="my-4 flex items-center justify-center gap-3"
+        style={{ color }}
+      >
+        <span
+          className="h-[1px] w-14 opacity-45"
+          style={{ background: color }}
+        />
+        <span
+          className="h-2.5 w-2.5 rotate-45 border"
+          style={{ borderColor: color }}
+        />
+        <span
+          className="h-[1px] w-14 opacity-45"
           style={{ background: color }}
         />
       </div>
@@ -112,19 +169,14 @@ function TemplateDivider({ id, color }: { id: TemplateId; color: string }) {
     );
   }
 
-  if (
-    id === "sakinah-blossom" ||
-    id === "bloom-blue" ||
-    id === "mildness" ||
-    id === "romantic-botanical"
-  ) {
+  if (BOTANICAL_ARCH_TEMPLATES.includes(id)) {
     return (
       <div
         className="my-5 flex items-center justify-center gap-2"
         style={{ color }}
       >
         <span
-          className="h-[1px] w-12 opacity-35"
+          className="h-[1px] w-10 opacity-35"
           style={{ background: color }}
         />
         <svg width="28" height="16" viewBox="0 0 28 16" fill="none">
@@ -137,7 +189,7 @@ function TemplateDivider({ id, color }: { id: TemplateId; color: string }) {
           />
         </svg>
         <span
-          className="h-[1px] w-12 opacity-35"
+          className="h-[1px] w-10 opacity-35"
           style={{ background: color }}
         />
       </div>
@@ -214,8 +266,11 @@ export default function InvitationView({
   } as React.CSSProperties;
 
   const head: React.CSSProperties = { fontFamily: "var(--head)" };
-  const isDark =
-    id === "celestial-love" || id === "crimson-heritage" || id === "wayang";
+  const isDark = DARK_TEMPLATES.includes(id);
+  const isRoyalIvory = id === "royal-ivory";
+  const isBotanicalArch = BOTANICAL_ARCH_TEMPLATES.includes(id);
+  const isEditorialSplit = EDITORIAL_SPLIT_TEMPLATES.includes(id);
+  const isMagazine = MAGAZINE_TEMPLATES.includes(id);
 
   function openInvitation() {
     setOpened(true);
@@ -284,10 +339,10 @@ export default function InvitationView({
         <audio ref={audioRef} src={musicSrc} loop preload="metadata" />
       )}
 
-      {/* ================= 12 VARIASI COVER DEPAN ================= */}
+      {/* ================= 13 VARIASI COVER DEPAN ================= */}
       {!opened ? (
         <>
-          {/* 1. SAKINAH BLOSSOM (Kubah Islami & Floral Pastel) */}
+          {/* 1. SAKINAH BLOSSOM */}
           {id === "sakinah-blossom" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-9 text-center`}
@@ -355,7 +410,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 2. CELESTIAL LOVE (Langit Malam & Bintang Emas) */}
+          {/* 2. CELESTIAL LOVE */}
           {id === "celestial-love" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-10 text-center`}
@@ -430,7 +485,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 3. CRIMSON HERITAGE (Adat Marun Songket & Emas) */}
+          {/* 3. CRIMSON HERITAGE */}
           {id === "crimson-heritage" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-end text-center`}
@@ -497,7 +552,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 4. SEREIN (Editorial Warm Sand + Mini Countdown di Cover) */}
+          {/* 4. SEREIN */}
           {id === "serein" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-end text-center`}
@@ -548,7 +603,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 5. TIMELESS SNAPSHOT (Bingkai Polaroid & Kertas Film) */}
+          {/* 5. TIMELESS SNAPSHOT */}
           {id === "timeless-snapshot" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-8 text-center`}
@@ -599,7 +654,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 6. MILDNESS (Sage Linen & Lengkung Organik) */}
+          {/* 6. MILDNESS */}
           {id === "mildness" && (
             <section
               className={`relative flex ${coverHeight} flex-col justify-between text-center`}
@@ -646,7 +701,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 7. SNAP PHOTO (Majalah Modern & Floating Bottom Card) */}
+          {/* 7. SNAP PHOTO */}
           {id === "snap-photo" && (
             <section
               className={`relative flex ${coverHeight} flex-col justify-between p-4`}
@@ -697,7 +752,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 8. ELEGANT LIGHT (Putih Mutiara & Monogram Emas) */}
+          {/* 8. ELEGANT LIGHT */}
           {id === "elegant-light" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-between px-7 py-10 text-center`}
@@ -765,7 +820,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 9. BLOOM BLUE (Biru Hydrangea & Bingkai Oval Porselen) */}
+          {/* 9. BLOOM BLUE */}
           {id === "bloom-blue" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-9 text-center`}
@@ -831,7 +886,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 10. WAYANG (Keraton Jawa Sogan & Ornamen Gunungan) */}
+          {/* 10. WAYANG */}
           {id === "wayang" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-9 text-center`}
@@ -900,7 +955,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 11. WINTER BLUE (Datengdong — Biru Es Kristal & Slate Navy) */}
+          {/* 11. WINTER BLUE */}
           {id === "winter-blue" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-9 text-center`}
@@ -976,10 +1031,15 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 12. ROMANTIC BOTANICAL (Ellya Style — Full Cover, Bingkai Lengkung & Glassmorphism) */}
-          {id === "romantic-botanical" && (
+          {/* 12. ROYAL IVORY (WebsiteInvite Full-Bleed Luxury Cover) */}
+          {id === "royal-ivory" && (
             <section
-              className={`relative flex ${coverHeight} flex-col items-center justify-between px-5 py-8 text-center`}
+              id="cover"
+              className={`relative flex ${coverHeight} flex-col items-center justify-between overflow-hidden px-6 py-9 text-center`}
+              style={{
+                background:
+                  "radial-gradient(circle at top, #fffdf9 0%, #f3eadc 55%, #e3d3b8 100%)",
+              }}
             >
               {coverSrc && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -993,60 +1053,157 @@ export default function InvitationView({
               <div
                 className="absolute inset-0"
                 style={{
-                  background:
-                    "linear-gradient(180deg, rgba(28,21,16,0.48) 0%, rgba(28,21,16,0.25) 45%, rgba(28,21,16,0.72) 100%)",
+                  background: coverSrc
+                    ? "linear-gradient(180deg, rgba(28,20,12,0.48) 0%, rgba(28,20,12,0.18) 42%, rgba(25,18,11,0.88) 100%)"
+                    : "none",
                 }}
               />
               <div
-                className="pointer-events-none absolute inset-3 rounded-[28px] border"
-                style={{ borderColor: "rgba(255,255,255,0.35)" }}
+                className="pointer-events-none absolute inset-3.5 rounded-t-[180px] rounded-b-3xl border"
+                style={{
+                  borderColor: coverSrc
+                    ? "rgba(245, 224, 183, 0.65)"
+                    : "var(--primary)",
+                }}
+              />
+              <div
+                className="pointer-events-none absolute inset-5 rounded-t-[172px] rounded-b-2xl border"
+                style={{
+                  borderColor: coverSrc
+                    ? "rgba(245, 224, 183, 0.28)"
+                    : "var(--accent)",
+                }}
               />
 
-              {/* Header Atas */}
-              <div className="relative z-10 pt-2 text-white">
-                <p className="text-[10px] font-medium uppercase tracking-[0.42em] opacity-90">
+              <div
+                className="relative z-10 mt-3 flex flex-col items-center"
+                style={{ color: coverSrc ? "#fdf6e9" : "var(--primary)" }}
+              >
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-full border text-xs font-semibold tracking-widest backdrop-blur-xs"
+                  style={{
+                    borderColor: coverSrc ? "#f5e0b7" : "var(--primary)",
+                    background: coverSrc
+                      ? "rgba(255,255,255,0.12)"
+                      : "rgba(255,255,255,0.8)",
+                    ...head,
+                  }}
+                >
+                  {initials || "W"}
+                </div>
+                <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.42em]">
                   The Wedding Of
                 </p>
-                <h1 className="mt-2 text-4xl drop-shadow-sm" style={head}>
-                  {inv.nickname}
-                </h1>
-                <span className="mt-2 inline-block rounded-full border border-white/35 bg-white/15 px-3.5 py-1 text-[11px] tracking-wider backdrop-blur-xs">
-                  {formatDateID(inv.akadDate)}
-                </span>
               </div>
 
-              {/* Bingkai Foto Lengkung Tengah */}
-              <div className="relative z-10 my-3">
-                <div className="mx-auto h-48 w-40 overflow-hidden rounded-t-full border-2 border-white/80 bg-white/20 p-1 shadow-2xl backdrop-blur-xs">
+              <div className="relative z-10 w-full">
+                <h1
+                  className="text-4xl drop-shadow-sm"
+                  style={{
+                    ...head,
+                    color: coverSrc ? "#fffaf0" : "var(--primary)",
+                  }}
+                >
+                  {inv.nickname}
+                </h1>
+                <div
+                  className="mt-2 flex items-center justify-center gap-2.5"
+                  style={{ color: coverSrc ? "#f5e0b7" : "var(--primary)" }}
+                >
+                  <span className="h-[1px] w-8 bg-current opacity-60" />
+                  <p className="text-xs font-medium tracking-wider">
+                    {formatDateID(inv.akadDate)}
+                  </p>
+                  <span className="h-[1px] w-8 bg-current opacity-60" />
+                </div>
+
+                <div
+                  className="mt-6 rounded-3xl border px-5 py-4 shadow-xl backdrop-blur-md"
+                  style={{
+                    background: "rgba(255, 253, 249, 0.9)",
+                    borderColor: "var(--accent)",
+                    color: "var(--text)",
+                  }}
+                >
+                  <p className="text-[11px] opacity-75">
+                    Kepada Yth. Bapak/Ibu/Saudara/i:
+                  </p>
+                  <p
+                    className="mt-0.5 text-lg font-bold"
+                    style={{ ...head, color: "var(--primary)" }}
+                  >
+                    {guest || "Tamu Undangan"}
+                  </p>
+                  <button
+                    onClick={openInvitation}
+                    className="btn mt-3.5 w-full rounded-full shadow-md"
+                    style={{ background: "var(--primary)", color: "#fff" }}
+                  >
+                    <MailOpen size={16} /> Buka Undangan
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 13. ROMANTIC BOTANICAL */}
+          {id === "romantic-botanical" && (
+            <section
+              className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-9 text-center`}
+            >
+              <div
+                className="pointer-events-none absolute inset-3.5 rounded-t-[150px] rounded-b-3xl border-2"
+                style={{ borderColor: "var(--accent)" }}
+              />
+              <div className="relative z-10 mt-2 flex flex-col items-center">
+                <Leaf size={20} style={{ color: "var(--primary)" }} />
+                <p
+                  className="mt-2 text-[10px] font-semibold uppercase tracking-[0.35em]"
+                  style={{ color: "var(--primary)" }}
+                >
+                  The Wedding Celebration
+                </p>
+              </div>
+
+              <div className="relative z-10 my-2">
+                <div
+                  className="mx-auto h-52 w-44 overflow-hidden rounded-t-full border-4 bg-white p-1 shadow-md"
+                  style={{ borderColor: "var(--accent)" }}
+                >
                   {coverSrc && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={coverSrc}
-                      alt={inv.nickname}
+                      alt="Cover"
                       referrerPolicy="no-referrer"
                       className="h-full w-full rounded-t-full object-cover"
                     />
                   )}
                 </div>
+                <h1
+                  className="mt-4 text-3xl"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  {inv.nickname}
+                </h1>
+                <p className="mt-1 text-xs opacity-75">
+                  {formatDateID(inv.akadDate)}
+                </p>
               </div>
 
-              {/* Kartu Tamu Glassmorphism */}
               <div
-                className="relative z-10 w-full rounded-3xl border border-white/70 bg-white/88 px-5 py-4 shadow-2xl backdrop-blur-md"
-                style={{ color: "var(--text)" }}
+                className="relative z-10 w-full rounded-2xl border bg-white/85 px-4 py-4 shadow-xs"
+                style={{ borderColor: "var(--accent)" }}
               >
                 <p className="text-[11px] opacity-75">
                   Kepada Yth. Bapak/Ibu/Saudara/i:
                 </p>
-                <p
-                  className="mt-0.5 text-lg font-bold"
-                  style={{ ...head, color: "var(--primary)" }}
-                >
+                <p className="mt-0.5 text-base font-bold" style={head}>
                   {guest || "Tamu Undangan"}
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-3.5 w-full rounded-full py-2.5 shadow-md"
+                  className="btn mt-3 w-full rounded-full"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1056,7 +1213,7 @@ export default function InvitationView({
           )}
         </>
       ) : (
-        /* ================= ISI UNDANGAN SETELAH DIBUKA ================= */
+        /* ================= ISI UNDANGAN SETELAH DIBUKA (BERBEDA TIAP GAYA TEMA) ================= */
         <div className="fade-in pb-24">
           {musicSrc && (
             <button
@@ -1072,10 +1229,75 @@ export default function InvitationView({
             </button>
           )}
 
-          {/* HERO SECTION */}
-          {id === "snap-photo" || id === "romantic-botanical" ? (
+          {/* ================= 1. HERO SECTION ================= */}
+          {isRoyalIvory ? (
             <section className="pb-6">
-              <div className="relative h-80 w-full">
+              <div className="relative h-[430px] w-full overflow-hidden">
+                {coverSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={coverSrc}
+                    alt={inv.nickname}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div
+                    className="h-full w-full"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, #e7d8c1 0%, #f8f3eb 100%)",
+                    }}
+                  />
+                )}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(28,20,12,0.38) 0%, rgba(28,20,12,0.12) 48%, #f8f3eb 100%)",
+                  }}
+                />
+                <div className="absolute inset-x-0 top-7 flex flex-col items-center text-center text-white">
+                  <span className="rounded-full border border-white/45 bg-black/20 px-4 py-1 text-[10px] uppercase tracking-[0.35em] backdrop-blur-xs">
+                    We Are Getting Married
+                  </span>
+                </div>
+                <div className="absolute inset-x-0 bottom-8 px-6 text-center">
+                  <h2
+                    className="text-4xl"
+                    style={{ ...head, color: "var(--primary)" }}
+                  >
+                    {inv.nickname}
+                  </h2>
+                  <p className="mt-1.5 text-xs font-medium tracking-widest opacity-80">
+                    {formatDateID(inv.akadDate)}
+                  </p>
+                </div>
+              </div>
+
+              {inv.quote && (
+                <div className="px-5">
+                  <div
+                    className="relative rounded-3xl border bg-white/90 p-5 text-center shadow-sm"
+                    style={{ borderColor: "var(--primary)" }}
+                  >
+                    <p
+                      className="text-[10px] font-semibold uppercase tracking-[0.3em]"
+                      style={{ color: "var(--primary)" }}
+                    >
+                      بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
+                    </p>
+                    <p className="mt-3 text-xs italic leading-relaxed opacity-85">
+                      “{inv.quote}”
+                    </p>
+                    <TemplateDivider id="royal-ivory" color={theme.primary} />
+                  </div>
+                </div>
+              )}
+            </section>
+          ) : id === "snap-photo" ? (
+            <section className="pb-6">
+              <div className="relative h-72 w-full">
                 {coverSrc && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -1085,19 +1307,14 @@ export default function InvitationView({
                     className="h-full w-full object-cover"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45" />
+                <div className="absolute inset-0 bg-black/30" />
               </div>
               <div
-                className="relative mx-4 -mt-14 rounded-3xl p-6 text-center shadow-lg"
+                className="relative mx-4 -mt-12 rounded-3xl p-6 text-center shadow-lg"
                 style={cardStyle}
               >
-                <p
-                  className="text-[10px] font-semibold uppercase tracking-[0.35em]"
-                  style={{ color: "var(--primary)" }}
-                >
-                  {id === "romantic-botanical"
-                    ? "The Wedding Celebration"
-                    : "The Wedding Of"}
+                <p className="text-[10px] uppercase tracking-[0.35em] opacity-70">
+                  The Wedding Of
                 </p>
                 <h2
                   className="mt-2 text-3xl"
@@ -1146,28 +1363,83 @@ export default function InvitationView({
                 </p>
               )}
             </section>
-          ) : (
-            <section className="px-6 pb-8 pt-12 text-center">
-              {id === "wayang" && (
-                <svg
-                  width="36"
-                  height="48"
-                  viewBox="0 0 54 72"
-                  fill="none"
-                  className="mx-auto mb-2"
+          ) : isDark ? (
+            <section className="relative px-6 pb-8 pt-12 text-center">
+              <div
+                className="rounded-3xl border-2 p-6 shadow-xl"
+                style={{
+                  background: "var(--surface)",
+                  borderColor: "var(--primary)",
+                }}
+              >
+                {id === "wayang" && (
+                  <svg
+                    width="36"
+                    height="48"
+                    viewBox="0 0 54 72"
+                    fill="none"
+                    className="mx-auto mb-2"
+                    style={{ color: "var(--primary)" }}
+                  >
+                    <path
+                      d="M27 2L50 42L41 68H13L4 42L27 2Z"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      fill="currentColor"
+                      fillOpacity="0.18"
+                    />
+                  </svg>
+                )}
+                {id === "celestial-love" && (
+                  <Sparkles
+                    className="mx-auto mb-2"
+                    size={20}
+                    style={{ color: "var(--primary)" }}
+                  />
+                )}
+                <p
+                  className="text-[10px] uppercase tracking-[0.4em]"
                   style={{ color: "var(--primary)" }}
                 >
-                  <path
-                    d="M27 2L50 42L41 68H13L4 42L27 2Z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    fill="currentColor"
-                    fillOpacity="0.18"
+                  The Royal Celebration
+                </p>
+                <h2
+                  className="mt-2 text-4xl"
+                  style={{ ...head, color: "var(--primary)" }}
+                >
+                  {inv.nickname}
+                </h2>
+                {coverSrc && (
+                  <img
+                    src={coverSrc}
+                    alt={inv.nickname}
+                    referrerPolicy="no-referrer"
+                    className={`mx-auto mt-5 h-56 w-52 object-cover shadow-lg ${
+                      id === "celestial-love"
+                        ? "rounded-full w-56"
+                        : "rounded-2xl"
+                    }`}
+                    style={{ border: "2px solid var(--primary)" }}
                   />
-                </svg>
-              )}
+                )}
+                {inv.quote && (
+                  <p className="mt-5 text-xs italic leading-relaxed opacity-85">
+                    “{inv.quote}”
+                  </p>
+                )}
+              </div>
+            </section>
+          ) : (
+            <section className="px-6 pb-8 pt-12 text-center">
               {id === "winter-blue" && (
                 <Snowflake
+                  className="mx-auto mb-2"
+                  size={20}
+                  style={{ color: "var(--primary)" }}
+                />
+              )}
+              {id === "romantic-botanical" && (
+                <Leaf
                   className="mx-auto mb-2"
                   size={20}
                   style={{ color: "var(--primary)" }}
@@ -1193,11 +1465,9 @@ export default function InvitationView({
                   alt={inv.nickname}
                   referrerPolicy="no-referrer"
                   className={`mx-auto mt-6 h-64 w-52 object-cover shadow-md ${
-                    id === "bloom-blue" || id === "celestial-love"
+                    id === "bloom-blue"
                       ? "rounded-full h-52 w-52"
-                      : id === "crimson-heritage" ||
-                          id === "wayang" ||
-                          id === "winter-blue"
+                      : id === "winter-blue"
                         ? "rounded-3xl"
                         : "rounded-t-full"
                   }`}
@@ -1205,7 +1475,7 @@ export default function InvitationView({
                     border:
                       id === "winter-blue"
                         ? "4px solid #ffffff"
-                        : `3px solid ${isDark ? "var(--primary)" : "var(--accent)"}`,
+                        : "3px solid var(--accent)",
                   }}
                 />
               )}
@@ -1217,19 +1487,93 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* MEMPELAI (Laki-laki di Atas, Perempuan di Bawah) */}
+          {/* ================= 2. MEMPELAI SECTION ================= */}
           <section id="sec-mempelai" className="px-6 py-8 text-center">
             <Reveal>
+              <p
+                className="text-[10px] font-semibold uppercase tracking-[0.35em] opacity-75"
+                style={{ color: "var(--primary)" }}
+              >
+                Bride & Groom
+              </p>
               <h3
-                className="text-2xl"
+                className="mt-1 text-2xl"
                 style={{ ...head, color: "var(--primary)" }}
               >
                 Mempelai
               </h3>
-              {id === "snap-photo" || id === "timeless-snapshot" ? (
+
+              {isRoyalIvory ? (
+                <div className="mt-6 space-y-4">
+                  <div
+                    className="rounded-3xl border bg-white/95 p-6 shadow-sm"
+                    style={{ borderColor: "var(--primary)" }}
+                  >
+                    <span
+                      className="inline-block rounded-full px-3.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.25em]"
+                      style={{
+                        background: "var(--bg)",
+                        color: "var(--primary)",
+                      }}
+                    >
+                      The Groom
+                    </span>
+                    <p
+                      className="mt-3 text-2xl"
+                      style={{ ...head, color: "var(--primary)" }}
+                    >
+                      {inv.groomName}
+                    </p>
+                    <p className="mt-1.5 text-xs leading-relaxed opacity-75">
+                      {inv.groomParents}
+                    </p>
+                  </div>
+
+                  <div
+                    className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border bg-white text-lg font-semibold shadow-xs"
+                    style={{
+                      borderColor: "var(--primary)",
+                      color: "var(--primary)",
+                      ...head,
+                    }}
+                  >
+                    &
+                  </div>
+
+                  <div
+                    className="rounded-3xl border bg-white/95 p-6 shadow-sm"
+                    style={{ borderColor: "var(--primary)" }}
+                  >
+                    <span
+                      className="inline-block rounded-full px-3.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.25em]"
+                      style={{
+                        background: "var(--bg)",
+                        color: "var(--primary)",
+                      }}
+                    >
+                      The Bride
+                    </span>
+                    <p
+                      className="mt-3 text-2xl"
+                      style={{ ...head, color: "var(--primary)" }}
+                    >
+                      {inv.brideName}
+                    </p>
+                    <p className="mt-1.5 text-xs leading-relaxed opacity-75">
+                      {inv.brideParents}
+                    </p>
+                  </div>
+                </div>
+              ) : isMagazine || isBotanicalArch ? (
                 <div className="mt-6 grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl p-4" style={cardStyle}>
-                    <p className="text-[10px] uppercase tracking-wider opacity-60">
+                  <div
+                    className={`p-4 shadow-xs ${isBotanicalArch ? "rounded-t-full rounded-b-2xl pt-7" : "rounded-2xl"}`}
+                    style={cardStyle}
+                  >
+                    <p
+                      className="text-[10px] font-semibold uppercase tracking-wider"
+                      style={{ color: "var(--primary)" }}
+                    >
                       The Groom
                     </p>
                     <p className="mt-2 text-lg font-semibold" style={head}>
@@ -1239,8 +1583,14 @@ export default function InvitationView({
                       {inv.groomParents}
                     </p>
                   </div>
-                  <div className="rounded-2xl p-4" style={cardStyle}>
-                    <p className="text-[10px] uppercase tracking-wider opacity-60">
+                  <div
+                    className={`p-4 shadow-xs ${isBotanicalArch ? "rounded-t-full rounded-b-2xl pt-7" : "rounded-2xl"}`}
+                    style={cardStyle}
+                  >
+                    <p
+                      className="text-[10px] font-semibold uppercase tracking-wider"
+                      style={{ color: "var(--primary)" }}
+                    >
                       The Bride
                     </p>
                     <p className="mt-2 text-lg font-semibold" style={head}>
@@ -1278,75 +1628,221 @@ export default function InvitationView({
             </Reveal>
           </section>
 
-          {/* COUNTDOWN */}
+          {/* ================= 3. COUNTDOWN SECTION ================= */}
           <section className="px-6 py-6">
             <Reveal>
-              <h3
-                className="mb-4 text-center text-2xl"
-                style={{ ...head, color: "var(--primary)" }}
-              >
-                Menuju Hari Bahagia
-              </h3>
-              <div className="rounded-2xl p-4" style={cardStyle}>
-                <Countdown date={inv.akadDate} time={inv.akadTime} />
-              </div>
+              {isRoyalIvory ? (
+                <div
+                  className="rounded-3xl p-6 text-center text-white shadow-lg"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #8b6a3a 0%, #b38e56 100%)",
+                  }}
+                >
+                  <p className="text-[10px] uppercase tracking-[0.35em] opacity-90">
+                    Save The Date
+                  </p>
+                  <h3 className="mt-1 mb-4 text-2xl" style={head}>
+                    Menuju Hari Bahagia
+                  </h3>
+                  <div className="rounded-2xl bg-white/15 p-3 backdrop-blur-xs">
+                    <Countdown date={inv.akadDate} time={inv.akadTime} />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <h3
+                    className="mb-4 text-center text-2xl"
+                    style={{ ...head, color: "var(--primary)" }}
+                  >
+                    Menuju Hari Bahagia
+                  </h3>
+                  <div className="rounded-2xl p-4" style={cardStyle}>
+                    <Countdown date={inv.akadDate} time={inv.akadTime} />
+                  </div>
+                </>
+              )}
             </Reveal>
           </section>
 
-          {/* RANGKAIAN ACARA */}
-          <section id="sec-acara" className="space-y-4 px-6 py-8">
+          {/* ================= 4. RANGKAIAN ACARA SECTION ================= */}
+          <section id="sec-acara" className="px-6 py-8">
             <Reveal>
               <h3
-                className="mb-4 text-center text-2xl"
+                className="mb-5 text-center text-2xl"
                 style={{ ...head, color: "var(--primary)" }}
               >
                 Rangkaian Acara
               </h3>
-              {[
-                { title: "Akad Nikah", date: inv.akadDate, time: inv.akadTime },
-                {
-                  title: "Resepsi",
-                  date: inv.resepsiDate,
-                  time: inv.resepsiTime,
-                },
-              ].map((ev) => (
-                <div
-                  key={ev.title}
-                  className="mb-4 rounded-2xl p-5 text-center shadow-sm"
-                  style={cardStyle}
-                >
-                  <p
-                    className="text-xl"
-                    style={{ ...head, color: "var(--primary)" }}
-                  >
-                    {ev.title}
-                  </p>
-                  <p className="mt-3 flex items-center justify-center gap-2 text-sm">
-                    <CalendarDays size={15} /> {formatDateID(ev.date)}
-                  </p>
-                  <p className="mt-1 flex items-center justify-center gap-2 text-sm">
-                    <Clock size={15} /> {ev.time} WIB
-                  </p>
-                  <p className="mt-3 text-sm font-semibold">{inv.venue}</p>
-                  <p className="mt-1 text-xs opacity-75">{inv.address}</p>
-                  <a
-                    href={mapsAkad}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn mt-4"
-                    style={{
-                      background: "var(--primary)",
-                      color: isDark ? "#19120d" : "#fff",
-                    }}
-                  >
-                    <MapPin size={16} /> Buka Google Maps
-                  </a>
+
+              {isRoyalIvory ? (
+                <div className="space-y-5">
+                  {[
+                    {
+                      title: "Akad Nikah",
+                      date: inv.akadDate,
+                      time: inv.akadTime,
+                    },
+                    {
+                      title: "Resepsi",
+                      date: inv.resepsiDate,
+                      time: inv.resepsiTime,
+                    },
+                  ].map((ev) => (
+                    <div
+                      key={ev.title}
+                      className="rounded-t-[110px] rounded-b-3xl border-2 bg-white/95 px-6 pb-6 pt-10 text-center shadow-sm"
+                      style={{ borderColor: "var(--primary)" }}
+                    >
+                      <p
+                        className="text-[10px] font-semibold uppercase tracking-[0.3em]"
+                        style={{ color: "var(--primary)" }}
+                      >
+                        Wedding Event
+                      </p>
+                      <p
+                        className="mt-1 text-2xl"
+                        style={{ ...head, color: "var(--primary)" }}
+                      >
+                        {ev.title}
+                      </p>
+                      <TemplateDivider id="royal-ivory" color={theme.primary} />
+                      <p className="flex items-center justify-center gap-2 text-sm font-medium">
+                        <CalendarDays
+                          size={15}
+                          style={{ color: "var(--primary)" }}
+                        />
+                        {formatDateID(ev.date)}
+                      </p>
+                      <p className="mt-1.5 flex items-center justify-center gap-2 text-sm">
+                        <Clock size={15} style={{ color: "var(--primary)" }} />
+                        Pukul {ev.time} WIB
+                      </p>
+                      <p className="mt-4 text-sm font-bold">{inv.venue}</p>
+                      <p className="mt-1 text-xs leading-relaxed opacity-75">
+                        {inv.address}
+                      </p>
+                      <a
+                        href={mapsAkad}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn mt-5 rounded-full px-6"
+                        style={{
+                          background: "var(--primary)",
+                          color: "#fff",
+                        }}
+                      >
+                        <MapPin size={16} /> Buka Google Maps
+                      </a>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              ) : isEditorialSplit ? (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      {
+                        title: "Akad Nikah",
+                        date: inv.akadDate,
+                        time: inv.akadTime,
+                      },
+                      {
+                        title: "Resepsi",
+                        date: inv.resepsiDate,
+                        time: inv.resepsiTime,
+                      },
+                    ].map((ev) => (
+                      <div
+                        key={ev.title}
+                        className="rounded-2xl p-4 text-center shadow-xs"
+                        style={cardStyle}
+                      >
+                        <p
+                          className="text-lg font-semibold"
+                          style={{ ...head, color: "var(--primary)" }}
+                        >
+                          {ev.title}
+                        </p>
+                        <p className="mt-2 text-xs font-medium">
+                          {formatDateID(ev.date)}
+                        </p>
+                        <p className="mt-1 text-xs opacity-75">{ev.time} WIB</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div
+                    className="rounded-2xl p-5 text-center shadow-xs"
+                    style={cardStyle}
+                  >
+                    <p className="text-sm font-semibold">{inv.venue}</p>
+                    <p className="mt-1 text-xs opacity-75">{inv.address}</p>
+                    <a
+                      href={mapsAkad}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn mt-4"
+                      style={{
+                        background: "var(--primary)",
+                        color: "#fff",
+                      }}
+                    >
+                      <MapPin size={16} /> Buka Google Maps
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {[
+                    {
+                      title: "Akad Nikah",
+                      date: inv.akadDate,
+                      time: inv.akadTime,
+                    },
+                    {
+                      title: "Resepsi",
+                      date: inv.resepsiDate,
+                      time: inv.resepsiTime,
+                    },
+                  ].map((ev) => (
+                    <div
+                      key={ev.title}
+                      className="rounded-2xl p-5 text-center shadow-sm"
+                      style={cardStyle}
+                    >
+                      <p
+                        className="text-xl"
+                        style={{ ...head, color: "var(--primary)" }}
+                      >
+                        {ev.title}
+                      </p>
+                      <p className="mt-3 flex items-center justify-center gap-2 text-sm">
+                        <CalendarDays size={15} /> {formatDateID(ev.date)}
+                      </p>
+                      <p className="mt-1 flex items-center justify-center gap-2 text-sm">
+                        <Clock size={15} /> {ev.time} WIB
+                      </p>
+                      <p className="mt-3 text-sm font-semibold">{inv.venue}</p>
+                      <p className="mt-1 text-xs opacity-75">{inv.address}</p>
+                      <a
+                        href={mapsAkad}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn mt-4"
+                        style={{
+                          background: "var(--primary)",
+                          color: isDark ? "#19120d" : "#fff",
+                        }}
+                      >
+                        <MapPin size={16} /> Buka Google Maps
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
             </Reveal>
           </section>
 
-          {/* GALERI (1 Atas Lebar + 2 Bawah Sejajar, Tanpa Potongan) */}
+          {/* ================= 5. GALERI SECTION ================= */}
           {inv.gallery.filter(Boolean).length > 0 && (
             <section id="sec-galeri" className="px-6 py-8">
               <Reveal>
@@ -1382,10 +1878,17 @@ export default function InvitationView({
                     {inv.gallery.filter(Boolean).map((src, i) => (
                       <div
                         key={i}
-                        className={`flex items-center justify-center overflow-hidden rounded-xl shadow-sm ${
-                          i % 3 === 0 ? "col-span-2" : ""
-                        }`}
-                        style={cardStyle}
+                        className={`flex items-center justify-center overflow-hidden shadow-sm ${
+                          isRoyalIvory ? "rounded-2xl p-1.5" : "rounded-xl"
+                        } ${i % 3 === 0 ? "col-span-2" : ""}`}
+                        style={
+                          isRoyalIvory
+                            ? {
+                                background: "#fff",
+                                border: "1px solid var(--primary)",
+                              }
+                            : cardStyle
+                        }
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -1393,7 +1896,9 @@ export default function InvitationView({
                           alt={`Galeri ${i + 1}`}
                           referrerPolicy="no-referrer"
                           loading="lazy"
-                          className={`w-full object-contain ${i % 3 === 0 ? "max-h-64" : "max-h-40"}`}
+                          className={`w-full object-contain ${
+                            isRoyalIvory ? "rounded-xl" : ""
+                          } ${i % 3 === 0 ? "max-h-64" : "max-h-40"}`}
                         />
                       </div>
                     ))}
@@ -1403,7 +1908,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* AMPLOP DIGITAL */}
+          {/* ================= 6. AMPLOP DIGITAL SECTION ================= */}
           {inv.gifts.filter((g) => g.number).length > 0 && (
             <section id="sec-kado" className="px-6 py-8">
               <Reveal>
@@ -1413,50 +1918,93 @@ export default function InvitationView({
                 >
                   Amplop Digital
                 </h3>
-                <p className="mb-4 mt-2 text-center text-xs opacity-75">
+                <p className="mb-5 mt-2 text-center text-xs opacity-75">
                   Doa restu Anda adalah hadiah terbaik. Namun jika ingin memberi
                   tanda kasih, dapat melalui:
                 </p>
                 {inv.gifts
                   .filter((g) => g.number)
-                  .map((g, i) => (
-                    <div
-                      key={i}
-                      className="mb-3 rounded-2xl p-5 text-center shadow-sm"
-                      style={cardStyle}
-                    >
-                      <p
-                        className="text-sm font-bold uppercase tracking-wider"
-                        style={{ color: "var(--primary)" }}
-                      >
-                        {g.bank}
-                      </p>
-                      <p className="mt-2 text-xl font-semibold tracking-wider">
-                        {g.number}
-                      </p>
-                      <p className="mt-1 text-xs opacity-75">a.n. {g.owner}</p>
-                      <button
-                        onClick={() => handleCopy(g.number, i)}
-                        className="btn mt-3"
+                  .map((g, i) =>
+                    isRoyalIvory ? (
+                      <div
+                        key={i}
+                        className="mb-4 rounded-3xl p-5 text-white shadow-lg"
                         style={{
-                          background: "var(--primary)",
-                          color: isDark ? "#19120d" : "#fff",
+                          background:
+                            "linear-gradient(135deg, #2d2419 0%, #6e5430 60%, #9e7b47 100%)",
                         }}
                       >
-                        {copied === i ? (
-                          <Check size={16} />
-                        ) : (
-                          <Copy size={16} />
-                        )}
-                        {copied === i ? "Tersalin!" : "Salin Nomor"}
-                      </button>
-                    </div>
-                  ))}
+                        <div className="flex items-center justify-between">
+                          <CreditCard size={22} className="opacity-80" />
+                          <span className="text-sm font-bold uppercase tracking-widest">
+                            {g.bank}
+                          </span>
+                        </div>
+                        <p className="mt-5 font-mono text-xl font-semibold tracking-widest">
+                          {g.number}
+                        </p>
+                        <div className="mt-4 flex items-center justify-between">
+                          <div>
+                            <p className="text-[10px] uppercase opacity-70">
+                              Atas Nama
+                            </p>
+                            <p className="text-xs font-semibold">{g.owner}</p>
+                          </div>
+                          <button
+                            onClick={() => handleCopy(g.number, i)}
+                            className="flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold shadow-sm"
+                            style={{ color: "#2d2419" }}
+                          >
+                            {copied === i ? (
+                              <Check size={14} />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                            {copied === i ? "Tersalin!" : "Salin"}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        key={i}
+                        className="mb-3 rounded-2xl p-5 text-center shadow-sm"
+                        style={cardStyle}
+                      >
+                        <p
+                          className="text-sm font-bold uppercase tracking-wider"
+                          style={{ color: "var(--primary)" }}
+                        >
+                          {g.bank}
+                        </p>
+                        <p className="mt-2 text-xl font-semibold tracking-wider">
+                          {g.number}
+                        </p>
+                        <p className="mt-1 text-xs opacity-75">
+                          a.n. {g.owner}
+                        </p>
+                        <button
+                          onClick={() => handleCopy(g.number, i)}
+                          className="btn mt-3"
+                          style={{
+                            background: "var(--primary)",
+                            color: isDark ? "#19120d" : "#fff",
+                          }}
+                        >
+                          {copied === i ? (
+                            <Check size={16} />
+                          ) : (
+                            <Copy size={16} />
+                          )}
+                          {copied === i ? "Tersalin!" : "Salin Nomor"}
+                        </button>
+                      </div>
+                    ),
+                  )}
               </Reveal>
             </section>
           )}
 
-          {/* UCAPAN & DOA */}
+          {/* ================= 7. UCAPAN & DOA SECTION ================= */}
           <section id="sec-ucapan" className="px-6 py-8">
             <Reveal>
               <h3
@@ -1487,7 +2035,7 @@ export default function InvitationView({
                 />
                 <button
                   type="submit"
-                  className="btn w-full"
+                  className={`btn w-full ${isRoyalIvory ? "rounded-full" : ""}`}
                   style={{
                     background: "var(--primary)",
                     color: isDark ? "#19120d" : "#fff",
@@ -1503,16 +2051,27 @@ export default function InvitationView({
                 {wishes.map((w, i) => (
                   <div
                     key={i}
-                    className="rounded-xl p-3 text-sm"
+                    className="flex items-start gap-3 rounded-2xl p-3.5 text-sm"
                     style={cardStyle}
                   >
-                    <p className="font-semibold">{w.name}</p>
-                    <p className="mt-1 whitespace-pre-wrap opacity-85">
-                      {w.message}
-                    </p>
-                    <p className="mt-1 text-[10px] opacity-50">
-                      {new Date(w.at).toLocaleString("id-ID")}
-                    </p>
+                    <div
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                      style={{
+                        background: "var(--primary)",
+                        color: isDark ? "#19120d" : "#fff",
+                      }}
+                    >
+                      {w.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">{w.name}</p>
+                      <p className="mt-1 whitespace-pre-wrap opacity-85">
+                        {w.message}
+                      </p>
+                      <p className="mt-1 text-[10px] opacity-50">
+                        {new Date(w.at).toLocaleString("id-ID")}
+                      </p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1532,11 +2091,7 @@ export default function InvitationView({
           </footer>
 
           {/* Dock Navigasi Bawah */}
-          {(id === "serein" ||
-            id === "mildness" ||
-            id === "snap-photo" ||
-            id === "winter-blue" ||
-            id === "romantic-botanical") && (
+          {DOCK_TEMPLATES.includes(id) && (
             <nav
               className={`${
                 embedded
