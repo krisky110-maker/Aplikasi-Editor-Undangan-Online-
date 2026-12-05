@@ -4,10 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
   CreditCard,
   Crown,
+  Disc3,
   Film,
   Flower2,
   Gift,
@@ -24,6 +27,8 @@ import {
   Sparkles,
   Ticket,
   Users,
+  X,
+  ZoomIn,
 } from "lucide-react";
 import { Invitation, Wish } from "@/lib/types";
 import { getFont, getTheme, TemplateId } from "@/lib/themes";
@@ -63,6 +68,75 @@ const DOCK_TEMPLATES: readonly TemplateId[] = [
   "blue-blossom",
 ];
 
+const FLORAL_TEMPLATES: readonly TemplateId[] = [
+  "sakinah-blossom",
+  "blue-blossom",
+  "bloom-blue",
+  "romantic-botanical",
+  "mildness",
+  "premium-3",
+];
+
+const GOLD_SPARKLE_TEMPLATES: readonly TemplateId[] = [
+  "celestial-love",
+  "royal-ivory",
+  "premium-2",
+  "crimson-heritage",
+  "wayang",
+  "elegant-light",
+];
+
+const PARTICLES_DATA = [
+  { left: "6%", delay: "0s", dur: "9s", size: 11 },
+  { left: "16%", delay: "2.2s", dur: "11s", size: 8 },
+  { left: "27%", delay: "4.5s", dur: "10s", size: 12 },
+  { left: "39%", delay: "1.1s", dur: "12.5s", size: 9 },
+  { left: "51%", delay: "3.4s", dur: "9.5s", size: 11 },
+  { left: "63%", delay: "5.2s", dur: "11.5s", size: 8 },
+  { left: "74%", delay: "0.7s", dur: "10.5s", size: 12 },
+  { left: "84%", delay: "2.9s", dur: "12s", size: 9 },
+  { left: "92%", delay: "4.1s", dur: "9.8s", size: 10 },
+];
+
+/* Efek Partikel Melayang Otomatis Sesuai Tema */
+function AmbientParticles({ id, color }: { id: TemplateId; color: string }) {
+  const isFloral = FLORAL_TEMPLATES.includes(id);
+  const isGold = GOLD_SPARKLE_TEMPLATES.includes(id);
+  const isSnow = id === "winter-blue";
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+      {PARTICLES_DATA.map((p, idx) => (
+        <span
+          key={idx}
+          className={
+            isFloral || isSnow
+              ? "inv-petal-particle"
+              : isGold
+                ? "inv-sparkle-particle"
+                : "inv-bokeh-particle"
+          }
+          style={{
+            left: p.left,
+            animationDelay: p.delay,
+            animationDuration: p.dur,
+            width: isSnow ? p.size * 0.75 : p.size,
+            height: isSnow ? p.size * 0.75 : p.size,
+            color,
+            background: isSnow
+              ? "#ffffff"
+              : isGold
+                ? color
+                : isFloral
+                  ? color
+                  : color,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /* Ornamen Vektor Buket Bunga Biru khusus template Blue Blossom */
 function BlueBlossomCorner({
   position,
@@ -79,7 +153,6 @@ function BlueBlossomCorner({
         position === "top-left" ? "left-0 top-0" : "bottom-0 right-0 rotate-180"
       }`}
     >
-      {/* Daun sage biru */}
       <path
         d="M12 72C24 52 46 44 66 50C50 64 32 72 12 72Z"
         fill="#8fb8de"
@@ -95,7 +168,6 @@ function BlueBlossomCorner({
         fill="#9ec3e6"
         fillOpacity="0.35"
       />
-      {/* Kelopak Hydrangea Utama */}
       <g transform="translate(28, 28)">
         <circle cx="0" cy="-12" r="10" fill="#4c82b8" fillOpacity="0.82" />
         <circle cx="12" cy="0" r="10" fill="#6b9ed1" fillOpacity="0.85" />
@@ -103,7 +175,6 @@ function BlueBlossomCorner({
         <circle cx="-12" cy="0" r="10" fill="#89b6e3" fillOpacity="0.88" />
         <circle cx="0" cy="0" r="4.5" fill="#f7e39c" />
       </g>
-      {/* Bunga Sekunder Kanan Atas */}
       <g transform="translate(64, 22) scale(0.75)">
         <circle cx="0" cy="-11" r="9" fill="#7aaad9" fillOpacity="0.8" />
         <circle cx="11" cy="0" r="9" fill="#5287bd" fillOpacity="0.82" />
@@ -111,7 +182,6 @@ function BlueBlossomCorner({
         <circle cx="-11" cy="0" r="9" fill="#3b6ea5" fillOpacity="0.78" />
         <circle cx="0" cy="0" r="4" fill="#fff5cc" />
       </g>
-      {/* Bunga Sekunder Kiri Bawah */}
       <g transform="translate(24, 66) scale(0.72)">
         <circle cx="0" cy="-11" r="9" fill="#6b9ed1" fillOpacity="0.8" />
         <circle cx="11" cy="0" r="9" fill="#9bc2e8" fillOpacity="0.85" />
@@ -260,8 +330,10 @@ export default function InvitationView({
   const id = theme.id;
 
   const [opened, setOpened] = useState(false);
+  const [isOpening, setIsOpening] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [wName, setWName] = useState("");
   const [wMsg, setWMsg] = useState("");
@@ -311,7 +383,7 @@ export default function InvitationView({
   const isDark = DARK_TEMPLATES.includes(id);
 
   function openInvitation() {
-    setOpened(true);
+    if (isOpening || opened) return;
     const a = audioRef.current;
     if (a && musicSrc) {
       a.volume = 0.6;
@@ -319,6 +391,11 @@ export default function InvitationView({
         .then(() => setPlaying(true))
         .catch(() => setPlaying(false));
     }
+    setIsOpening(true);
+    setTimeout(() => {
+      setOpened(true);
+      setIsOpening(false);
+    }, 620);
   }
 
   function toggleMusic() {
@@ -394,7 +471,7 @@ export default function InvitationView({
             id === "blue-blossom" ? (
               <div
                 key={i}
-                className="mb-4 rounded-3xl p-5 text-white shadow-lg"
+                className="mb-4 rounded-3xl p-5 text-white shadow-lg transition-transform duration-300 hover:-translate-y-0.5"
                 style={{
                   background:
                     id === "royal-ivory"
@@ -428,7 +505,7 @@ export default function InvitationView({
                   </div>
                   <button
                     onClick={() => handleCopy(g.number, i)}
-                    className="flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold shadow-sm"
+                    className="flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold shadow-sm transition-transform active:scale-95"
                     style={{ color: "#192533" }}
                   >
                     {copied === i ? <Check size={14} /> : <Copy size={14} />}
@@ -575,7 +652,7 @@ export default function InvitationView({
           {wishes.map((w, i) => (
             <div
               key={i}
-              className="flex items-start gap-3 rounded-2xl p-3.5 text-sm"
+              className="flex items-start gap-3 rounded-2xl p-3.5 text-sm transition-all duration-300"
               style={cardStyle}
             >
               <div
@@ -603,7 +680,7 @@ export default function InvitationView({
     </section>
   );
 
-  /* Helper blok Galeri */
+  /* Helper blok Galeri dengan Klik Zoom Lightbox */
   const renderGalleryBlock = () => {
     if (galleryItems.length === 0) return null;
     return (
@@ -618,9 +695,11 @@ export default function InvitationView({
           {id === "timeless-snapshot" ? (
             <div className="grid grid-cols-2 gap-3">
               {galleryItems.map((src, i) => (
-                <div
+                <button
+                  type="button"
                   key={i}
-                  className={`flex flex-col items-center justify-center border bg-white p-2 pb-4 shadow-md ${
+                  onClick={() => setLightboxIdx(i)}
+                  className={`group relative flex flex-col items-center justify-center border bg-white p-2 pb-4 shadow-md transition-transform duration-300 hover:scale-[1.03] ${
                     i % 3 === 0 ? "col-span-2" : ""
                   } ${i % 2 === 0 ? "-rotate-1" : "rotate-1"}`}
                   style={{ borderColor: "var(--accent)" }}
@@ -636,15 +715,17 @@ export default function InvitationView({
                   <span className="mt-2 font-mono text-[9px] opacity-55">
                     FRAME 0{i + 1}
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2.5">
               {galleryItems.map((src, i) => (
-                <div
+                <button
+                  type="button"
                   key={i}
-                  className={`flex items-center justify-center overflow-hidden shadow-sm ${
+                  onClick={() => setLightboxIdx(i)}
+                  className={`group relative flex items-center justify-center overflow-hidden shadow-sm transition-transform duration-300 hover:scale-[1.02] ${
                     id === "sakinah-blossom" ||
                     id === "bloom-blue" ||
                     id === "blue-blossom"
@@ -675,13 +756,16 @@ export default function InvitationView({
                     alt={`Galeri ${i + 1}`}
                     referrerPolicy="no-referrer"
                     loading="lazy"
-                    className={`w-full object-contain ${
+                    className={`w-full object-contain transition-transform duration-500 group-hover:scale-105 ${
                       id === "royal-ivory" || id === "premium-2"
                         ? "rounded-xl"
                         : ""
                     } ${i % 3 === 0 ? "max-h-64" : "max-h-40"}`}
                   />
-                </div>
+                  <span className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100">
+                    <ZoomIn size={13} />
+                  </span>
+                </button>
               ))}
             </div>
           )}
@@ -696,13 +780,162 @@ export default function InvitationView({
       style={style}
       className="relative mx-auto w-full max-w-[430px] overflow-x-hidden"
     >
+      {/* Keyframes Animasi Terintegrasi */}
+      <style>{`
+        @keyframes invKenBurns {
+          0% { transform: scale(1); }
+          100% { transform: scale(1.08); }
+        }
+        @keyframes invPetalFall {
+          0% {
+            transform: translateY(-15px) translateX(0px) rotate(0deg);
+            opacity: 0;
+          }
+          15% { opacity: 0.72; }
+          50% { transform: translateY(310px) translateX(18px) rotate(180deg); }
+          85% { opacity: 0.55; }
+          100% {
+            transform: translateY(660px) translateX(-14px) rotate(360deg);
+            opacity: 0;
+          }
+        }
+        @keyframes invSparkleFloat {
+          0%, 100% {
+            transform: translateY(0px) scale(0.7);
+            opacity: 0.15;
+          }
+          50% {
+            transform: translateY(-28px) scale(1.25);
+            opacity: 0.85;
+          }
+        }
+        @keyframes invBokehDrift {
+          0%, 100% {
+            transform: translateY(0px) translateX(0px);
+            opacity: 0.18;
+          }
+          50% {
+            transform: translateY(-24px) translateX(12px);
+            opacity: 0.45;
+          }
+        }
+        @keyframes invShimmerSweep {
+          0% { transform: translateX(-140%) skewX(-20deg); }
+          55%, 100% { transform: translateX(260%) skewX(-20deg); }
+        }
+        @keyframes invCurtainTop {
+          0% { transform: translateY(0%); opacity: 1; }
+          100% { transform: translateY(-102%); opacity: 0.9; }
+        }
+        @keyframes invCurtainBottom {
+          0% { transform: translateY(0%); opacity: 1; }
+          100% { transform: translateY(102%); opacity: 0.9; }
+        }
+        @keyframes invContentEnter {
+          0% { opacity: 0; transform: scale(0.97) translateY(14px); }
+          100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes invPulseRing {
+          0% { transform: scale(1); opacity: 0.65; }
+          100% { transform: scale(1.65); opacity: 0; }
+        }
+        .inv-ken-burns {
+          animation: invKenBurns 14s ease-in-out infinite alternate;
+        }
+        .inv-petal-particle {
+          position: absolute;
+          top: -20px;
+          border-radius: 75% 0 75% 0;
+          opacity: 0;
+          animation: invPetalFall linear infinite;
+        }
+        .inv-sparkle-particle {
+          position: absolute;
+          top: 25%;
+          border-radius: 9999px;
+          box-shadow: 0 0 8px currentColor;
+          animation: invSparkleFloat ease-in-out infinite;
+        }
+        .inv-sparkle-particle:nth-child(even) {
+          top: 62%;
+        }
+        .inv-sparkle-particle:nth-child(3n) {
+          top: 42%;
+        }
+        .inv-bokeh-particle {
+          position: absolute;
+          top: 35%;
+          border-radius: 9999px;
+          filter: blur(2px);
+          animation: invBokehDrift ease-in-out infinite;
+        }
+        .inv-shimmer-btn {
+          position: relative;
+          overflow: hidden;
+        }
+        .inv-shimmer-btn::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 45%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.35),
+            transparent
+          );
+          animation: invShimmerSweep 3.4s ease-in-out infinite;
+        }
+        .inv-curtain-top {
+          animation: invCurtainTop 0.65s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+        .inv-curtain-bottom {
+          animation: invCurtainBottom 0.65s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+        .inv-content-enter {
+          animation: invContentEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .inv-pulse-ring {
+          animation: invPulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+      `}</style>
+
       {musicSrc && (
         <audio ref={audioRef} src={musicSrc} loop preload="metadata" />
       )}
 
+      {/* Efek Partikel Melayang Berkelanjutan */}
+      <AmbientParticles id={id} color={theme.primary} />
+
+      {/* Efek Tirai Pembuka Saat Tombol Buka Undangan Diklik */}
+      {isOpening && (
+        <div className="pointer-events-none absolute inset-0 z-50 overflow-hidden">
+          <div
+            className="inv-curtain-top absolute inset-x-0 top-0 h-1/2 border-b"
+            style={{
+              background: "var(--bg)",
+              borderColor: "var(--primary)",
+            }}
+          />
+          <div
+            className="inv-curtain-bottom absolute inset-x-0 bottom-0 h-1/2 border-t"
+            style={{
+              background: "var(--bg)",
+              borderColor: "var(--primary)",
+            }}
+          />
+        </div>
+      )}
+
       {/* ================= 16 VARIASI COVER DEPAN ================= */}
       {!opened ? (
-        <>
+        <div
+          className={`transition-all duration-500 ${
+            isOpening ? "scale-95 opacity-0" : "scale-100 opacity-100"
+          }`}
+        >
           {/* 1. SAKINAH BLOSSOM */}
           {id === "sakinah-blossom" && (
             <section
@@ -738,7 +971,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt="Cover"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="inv-ken-burns h-full w-full object-cover"
                     />
                   )}
                 </div>
@@ -762,7 +995,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-4 rounded-full px-6"
+                  className="btn inv-shimmer-btn mt-4 rounded-full px-6"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -792,7 +1025,7 @@ export default function InvitationView({
 
               <div className="relative z-10">
                 <Sparkles
-                  className="mx-auto mb-2"
+                  className="mx-auto mb-2 animate-pulse"
                   size={20}
                   style={{ color: "var(--primary)" }}
                 />
@@ -815,7 +1048,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt="Cover"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-full object-cover"
+                      className="inv-ken-burns h-full w-full rounded-full object-cover"
                     />
                   )}
                 </div>
@@ -837,7 +1070,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-4"
+                  className="btn inv-shimmer-btn mt-4"
                   style={{ background: "var(--primary)", color: "#0b1120" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -849,7 +1082,7 @@ export default function InvitationView({
           {/* 3. CRIMSON HERITAGE */}
           {id === "crimson-heritage" && (
             <section
-              className={`relative flex ${coverHeight} flex-col items-center justify-end text-center`}
+              className={`relative flex ${coverHeight} flex-col items-center justify-end overflow-hidden text-center`}
             >
               {coverSrc && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -857,7 +1090,7 @@ export default function InvitationView({
                   src={coverSrc}
                   alt="Cover"
                   referrerPolicy="no-referrer"
-                  className="absolute inset-0 h-full w-full object-cover opacity-55"
+                  className="inv-ken-burns absolute inset-0 h-full w-full object-cover opacity-55"
                 />
               )}
               <div
@@ -904,7 +1137,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-5"
+                  className="btn inv-shimmer-btn mt-5"
                   style={{ background: "var(--primary)", color: "#2b0910" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -916,7 +1149,7 @@ export default function InvitationView({
           {/* 4. SEREIN */}
           {id === "serein" && (
             <section
-              className={`relative flex ${coverHeight} flex-col items-center justify-end text-center`}
+              className={`relative flex ${coverHeight} flex-col items-center justify-end overflow-hidden text-center`}
             >
               {coverSrc && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -924,7 +1157,7 @@ export default function InvitationView({
                   src={coverSrc}
                   alt="Cover"
                   referrerPolicy="no-referrer"
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="inv-ken-burns absolute inset-0 h-full w-full object-cover"
                 />
               )}
               <div
@@ -955,7 +1188,7 @@ export default function InvitationView({
                 </div>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-4"
+                  className="btn inv-shimmer-btn mt-4"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -978,7 +1211,7 @@ export default function InvitationView({
               </div>
 
               <div
-                className="-rotate-2 border bg-white p-3 pb-7 shadow-xl"
+                className="-rotate-2 border bg-white p-3 pb-7 shadow-xl transition-transform duration-500 hover:rotate-0"
                 style={{ borderColor: "var(--accent)" }}
               >
                 <div className="h-56 w-52 overflow-hidden bg-gray-100">
@@ -988,7 +1221,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt="Cover"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="inv-ken-burns h-full w-full object-cover"
                     />
                   )}
                 </div>
@@ -1006,7 +1239,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-4"
+                  className="btn inv-shimmer-btn mt-4"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1027,7 +1260,7 @@ export default function InvitationView({
                     src={coverSrc}
                     alt="Cover"
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
+                    className="inv-ken-burns h-full w-full object-cover"
                   />
                 )}
                 <div className="absolute inset-0 bg-black/15" />
@@ -1053,7 +1286,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-4 rounded-full px-6"
+                  className="btn inv-shimmer-btn mt-4 rounded-full px-6"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1065,7 +1298,7 @@ export default function InvitationView({
           {/* 7. SNAP PHOTO */}
           {id === "snap-photo" && (
             <section
-              className={`relative flex ${coverHeight} flex-col justify-between p-4`}
+              className={`relative flex ${coverHeight} flex-col justify-between overflow-hidden p-4`}
             >
               {coverSrc && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -1073,7 +1306,7 @@ export default function InvitationView({
                   src={coverSrc}
                   alt="Cover"
                   referrerPolicy="no-referrer"
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="inv-ken-burns absolute inset-0 h-full w-full object-cover"
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60" />
@@ -1104,7 +1337,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-4 w-full"
+                  className="btn inv-shimmer-btn mt-4 w-full"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1159,7 +1392,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt="Cover"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-t-full object-cover"
+                      className="inv-ken-burns h-full w-full rounded-t-full object-cover"
                     />
                   </div>
                 )}
@@ -1172,7 +1405,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-4"
+                  className="btn inv-shimmer-btn mt-4"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1217,7 +1450,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt="Cover"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-[50%] object-cover"
+                      className="inv-ken-burns h-full w-full rounded-[50%] object-cover"
                     />
                   )}
                 </div>
@@ -1238,7 +1471,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-4 rounded-full px-6"
+                  className="btn inv-shimmer-btn mt-4 rounded-full px-6"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1307,7 +1540,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-4"
+                  className="btn inv-shimmer-btn mt-4"
                   style={{ background: "var(--primary)", color: "#19120d" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1356,7 +1589,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt="Cover"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-2xl object-cover"
+                      className="inv-ken-burns h-full w-full rounded-2xl object-cover"
                     />
                   )}
                 </div>
@@ -1383,7 +1616,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-3 w-full rounded-xl"
+                  className="btn inv-shimmer-btn mt-3 w-full rounded-xl"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1408,7 +1641,7 @@ export default function InvitationView({
                   src={coverSrc}
                   alt="Cover"
                   referrerPolicy="no-referrer"
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="inv-ken-burns absolute inset-0 h-full w-full object-cover"
                 />
               )}
               <div
@@ -1497,7 +1730,7 @@ export default function InvitationView({
                   </p>
                   <button
                     onClick={openInvitation}
-                    className="btn mt-3.5 w-full rounded-full shadow-md"
+                    className="btn inv-shimmer-btn mt-3.5 w-full rounded-full shadow-md"
                     style={{ background: "var(--primary)", color: "#fff" }}
                   >
                     <MailOpen size={16} /> Buka Undangan
@@ -1537,7 +1770,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt="Cover"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-t-full object-cover"
+                      className="inv-ken-burns h-full w-full rounded-t-full object-cover"
                     />
                   )}
                 </div>
@@ -1564,7 +1797,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-3 w-full rounded-full"
+                  className="btn inv-shimmer-btn mt-3 w-full rounded-full"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1573,7 +1806,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 14. PREMIUM-2 (Noir Luxe Charcoal & Champagne Gold Cover) */}
+          {/* 14. PREMIUM-2 */}
           {id === "premium-2" && (
             <section
               id="cover"
@@ -1585,7 +1818,7 @@ export default function InvitationView({
                   src={coverSrc}
                   alt="Cover"
                   referrerPolicy="no-referrer"
-                  className="absolute inset-0 h-full w-full object-cover opacity-55"
+                  className="inv-ken-burns absolute inset-0 h-full w-full object-cover opacity-55"
                 />
               )}
               <div
@@ -1595,7 +1828,6 @@ export default function InvitationView({
                     "linear-gradient(180deg, rgba(14,13,12,0.72) 0%, rgba(14,13,12,0.32) 45%, #11100f 96%)",
                 }}
               />
-              {/* Bingkai Sudut Emas Tipis */}
               <div
                 className="pointer-events-none absolute inset-4 border"
                 style={{ borderColor: "rgba(214, 180, 117, 0.38)" }}
@@ -1637,7 +1869,7 @@ export default function InvitationView({
                   </p>
                   <button
                     onClick={openInvitation}
-                    className="btn mt-4 w-full rounded-full font-semibold"
+                    className="btn inv-shimmer-btn mt-4 w-full rounded-full font-semibold"
                     style={{ background: "var(--primary)", color: "#11100f" }}
                   >
                     <MailOpen size={16} /> Buka Undangan
@@ -1647,7 +1879,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 15. PREMIUM-3 (Sage Velvet Arch + Overlapping Monogram Seal Cover) */}
+          {/* 15. PREMIUM-3 */}
           {id === "premium-3" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-between px-6 py-8 text-center`}
@@ -1663,11 +1895,10 @@ export default function InvitationView({
                       src={coverSrc}
                       alt="Cover"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="inv-ken-burns h-full w-full object-cover"
                     />
                   )}
                 </div>
-                {/* Segel Monogram Bertumpuk di Bawah Foto */}
                 <div
                   className="mx-auto -mt-6 flex h-12 w-12 items-center justify-center rounded-full border-2 bg-white text-xs font-bold shadow-md"
                   style={{
@@ -1710,7 +1941,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-3 w-full rounded-full"
+                  className="btn inv-shimmer-btn mt-3 w-full rounded-full"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1719,7 +1950,7 @@ export default function InvitationView({
             </section>
           )}
 
-          {/* 16. BLUE BLOSSOM (Porcelain White & Floral Hydrangea Corner Cover) */}
+          {/* 16. BLUE BLOSSOM */}
           {id === "blue-blossom" && (
             <section
               className={`relative flex ${coverHeight} flex-col items-center justify-between overflow-hidden px-6 py-9 text-center`}
@@ -1756,7 +1987,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt="Cover"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-[50%] object-cover"
+                      className="inv-ken-burns h-full w-full rounded-[50%] object-cover"
                     />
                   )}
                 </div>
@@ -1789,7 +2020,7 @@ export default function InvitationView({
                 </p>
                 <button
                   onClick={openInvitation}
-                  className="btn mt-3 w-full rounded-full shadow-xs"
+                  className="btn inv-shimmer-btn mt-3 w-full rounded-full shadow-xs"
                   style={{ background: "var(--primary)", color: "#fff" }}
                 >
                   <MailOpen size={16} /> Buka Undangan
@@ -1797,10 +2028,10 @@ export default function InvitationView({
               </div>
             </section>
           )}
-        </>
+        </div>
       ) : (
         /* ================= 16 ARSITEKTUR ISI UNDANGAN BERBEDA ================= */
-        <div className="fade-in relative pb-24">
+        <div className="inv-content-enter relative pb-24">
           {id === "crimson-heritage" && (
             <div
               className="pointer-events-none absolute inset-2.5 border-2"
@@ -1808,17 +2039,32 @@ export default function InvitationView({
             />
           )}
 
+          {/* Tombol Musik dengan Efek Piringan Berputar & Gelombang Suara */}
           {musicSrc && (
             <button
               onClick={toggleMusic}
               aria-label="Putar/jeda musik"
-              className={`${embedded ? "sticky float-right mr-4 mt-4" : "fixed bottom-20 right-5"} z-40 flex h-10 w-10 items-center justify-center rounded-full shadow-lg`}
+              className={`${embedded ? "sticky float-right mr-4 mt-4" : "fixed bottom-20 right-5"} z-40 flex h-11 w-11 items-center justify-center rounded-full shadow-lg transition-transform active:scale-90`}
               style={{
                 background: "var(--primary)",
                 color: isDark ? "#19120d" : "#fff",
               }}
             >
-              {playing ? <Pause size={16} /> : <Music size={16} />}
+              {playing && (
+                <span
+                  className="inv-pulse-ring pointer-events-none absolute inset-0 rounded-full"
+                  style={{ background: "var(--primary)" }}
+                />
+              )}
+              {playing ? (
+                <Disc3
+                  size={19}
+                  className="animate-spin"
+                  style={{ animationDuration: "4s" }}
+                />
+              ) : (
+                <Music size={17} />
+              )}
             </button>
           )}
 
@@ -1842,7 +2088,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt={inv.nickname}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-t-full object-cover"
+                      className="inv-ken-burns h-full w-full rounded-t-full object-cover"
                     />
                   </div>
                 )}
@@ -1863,106 +2109,111 @@ export default function InvitationView({
               </section>
 
               <section id="sec-mempelai" className="px-5 py-6 text-center">
-                <h3
-                  className="mb-5 text-2xl"
-                  style={{ ...head, color: "var(--primary)" }}
-                >
-                  Mempelai
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  <div
-                    className="rounded-t-full rounded-b-3xl border bg-white px-3 pb-6 pt-10 shadow-xs"
-                    style={{ borderColor: "var(--primary)" }}
+                <Reveal>
+                  <h3
+                    className="mb-5 text-2xl"
+                    style={{ ...head, color: "var(--primary)" }}
                   >
-                    <p
-                      className="text-[10px] font-semibold uppercase tracking-widest"
-                      style={{ color: "var(--primary)" }}
+                    Mempelai
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div
+                      className="rounded-t-full rounded-b-3xl border bg-white px-3 pb-6 pt-10 shadow-xs"
+                      style={{ borderColor: "var(--primary)" }}
                     >
-                      Putra
-                    </p>
-                    <p className="mt-2 text-lg font-bold" style={head}>
-                      {inv.groomName}
-                    </p>
-                    <p className="mt-2 text-[11px] leading-relaxed opacity-75">
-                      {inv.groomParents}
-                    </p>
-                  </div>
-                  <div
-                    className="rounded-t-full rounded-b-3xl border bg-white px-3 pb-6 pt-10 shadow-xs"
-                    style={{ borderColor: "var(--primary)" }}
-                  >
-                    <p
-                      className="text-[10px] font-semibold uppercase tracking-widest"
-                      style={{ color: "var(--primary)" }}
-                    >
-                      Putri
-                    </p>
-                    <p className="mt-2 text-lg font-bold" style={head}>
-                      {inv.brideName}
-                    </p>
-                    <p className="mt-2 text-[11px] leading-relaxed opacity-75">
-                      {inv.brideParents}
-                    </p>
-                  </div>
-                </div>
-              </section>
-
-              <section id="sec-acara" className="px-6 py-6 text-center">
-                <div
-                  className="rounded-3xl border-2 bg-white p-6 shadow-sm"
-                  style={{ borderColor: "var(--accent)" }}
-                >
-                  <p
-                    className="text-[10px] font-semibold uppercase tracking-[0.3em]"
-                    style={{ color: "var(--primary)" }}
-                  >
-                    Walimatul Ursy
-                  </p>
-                  <div className="mt-4 space-y-4">
-                    <div>
                       <p
-                        className="text-xl"
-                        style={{ ...head, color: "var(--primary)" }}
+                        className="text-[10px] font-semibold uppercase tracking-widest"
+                        style={{ color: "var(--primary)" }}
                       >
-                        Akad Nikah
+                        Putra
                       </p>
-                      <p className="mt-1 text-xs font-semibold">
-                        {formatDateID(inv.akadDate)} • {inv.akadTime} WIB
+                      <p className="mt-2 text-lg font-bold" style={head}>
+                        {inv.groomName}
+                      </p>
+                      <p className="mt-2 text-[11px] leading-relaxed opacity-75">
+                        {inv.groomParents}
                       </p>
                     </div>
                     <div
-                      className="mx-auto h-[1px] w-24"
-                      style={{ background: "var(--accent)" }}
-                    />
-                    <div>
+                      className="rounded-t-full rounded-b-3xl border bg-white px-3 pb-6 pt-10 shadow-xs"
+                      style={{ borderColor: "var(--primary)" }}
+                    >
                       <p
-                        className="text-xl"
-                        style={{ ...head, color: "var(--primary)" }}
+                        className="text-[10px] font-semibold uppercase tracking-widest"
+                        style={{ color: "var(--primary)" }}
                       >
-                        Resepsi
+                        Putri
                       </p>
-                      <p className="mt-1 text-xs font-semibold">
-                        {formatDateID(inv.resepsiDate)} • {inv.resepsiTime} WIB
+                      <p className="mt-2 text-lg font-bold" style={head}>
+                        {inv.brideName}
+                      </p>
+                      <p className="mt-2 text-[11px] leading-relaxed opacity-75">
+                        {inv.brideParents}
                       </p>
                     </div>
                   </div>
+                </Reveal>
+              </section>
+
+              <section id="sec-acara" className="px-6 py-6 text-center">
+                <Reveal>
                   <div
-                    className="mt-5 rounded-2xl p-3"
-                    style={{ background: "var(--bg)" }}
+                    className="rounded-3xl border-2 bg-white p-6 shadow-sm"
+                    style={{ borderColor: "var(--accent)" }}
                   >
-                    <p className="text-sm font-bold">{inv.venue}</p>
-                    <p className="mt-1 text-xs opacity-75">{inv.address}</p>
+                    <p
+                      className="text-[10px] font-semibold uppercase tracking-[0.3em]"
+                      style={{ color: "var(--primary)" }}
+                    >
+                      Walimatul Ursy
+                    </p>
+                    <div className="mt-4 space-y-4">
+                      <div>
+                        <p
+                          className="text-xl"
+                          style={{ ...head, color: "var(--primary)" }}
+                        >
+                          Akad Nikah
+                        </p>
+                        <p className="mt-1 text-xs font-semibold">
+                          {formatDateID(inv.akadDate)} • {inv.akadTime} WIB
+                        </p>
+                      </div>
+                      <div
+                        className="mx-auto h-[1px] w-24"
+                        style={{ background: "var(--accent)" }}
+                      />
+                      <div>
+                        <p
+                          className="text-xl"
+                          style={{ ...head, color: "var(--primary)" }}
+                        >
+                          Resepsi
+                        </p>
+                        <p className="mt-1 text-xs font-semibold">
+                          {formatDateID(inv.resepsiDate)} • {inv.resepsiTime}{" "}
+                          WIB
+                        </p>
+                      </div>
+                    </div>
+                    <div
+                      className="mt-5 rounded-2xl p-3"
+                      style={{ background: "var(--bg)" }}
+                    >
+                      <p className="text-sm font-bold">{inv.venue}</p>
+                      <p className="mt-1 text-xs opacity-75">{inv.address}</p>
+                    </div>
+                    <a
+                      href={mapsAkad}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn mt-4 rounded-full px-6"
+                      style={{ background: "var(--primary)", color: "#fff" }}
+                    >
+                      <MapPin size={16} /> Penunjuk Lokasi
+                    </a>
                   </div>
-                  <a
-                    href={mapsAkad}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn mt-4 rounded-full px-6"
-                    style={{ background: "var(--primary)", color: "#fff" }}
-                  >
-                    <MapPin size={16} /> Penunjuk Lokasi
-                  </a>
-                </div>
+                </Reveal>
               </section>
 
               <section className="px-6 py-4">
@@ -1985,7 +2236,7 @@ export default function InvitationView({
             <>
               <section className="px-6 pb-6 pt-12 text-center">
                 <Sparkles
-                  className="mx-auto mb-2"
+                  className="mx-auto mb-2 animate-pulse"
                   size={20}
                   style={{ color: "var(--primary)" }}
                 />
@@ -2003,7 +2254,7 @@ export default function InvitationView({
                 </h2>
                 {coverSrc && (
                   <div
-                    className="mx-auto mt-6 h-56 w-56 rounded-full p-2"
+                    className="mx-auto mt-6 h-56 w-56 overflow-hidden rounded-full p-2"
                     style={{
                       border: "1px dashed var(--primary)",
                       boxShadow: "0 0 35px rgba(212,175,55,0.2)",
@@ -2014,7 +2265,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt={inv.nickname}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-full object-cover"
+                      className="inv-ken-burns h-full w-full rounded-full object-cover"
                     />
                   </div>
                 )}
@@ -2030,107 +2281,114 @@ export default function InvitationView({
               </section>
 
               <section id="sec-mempelai" className="px-6 py-6 text-center">
-                <div className="flex flex-col items-center">
-                  <div
-                    className="w-full rounded-2xl border p-5"
-                    style={cardStyle}
-                  >
-                    <p
-                      className="text-[10px] uppercase tracking-[0.3em]"
-                      style={{ color: "var(--primary)" }}
+                <Reveal>
+                  <div className="flex flex-col items-center">
+                    <div
+                      className="w-full rounded-2xl border p-5"
+                      style={cardStyle}
                     >
-                      The Groom
-                    </p>
-                    <p className="mt-1 text-2xl" style={head}>
-                      {inv.groomName}
-                    </p>
-                    <p className="mt-1 text-xs opacity-75">
-                      {inv.groomParents}
-                    </p>
-                  </div>
-                  <div
-                    className="h-8 w-[1px]"
-                    style={{ background: "var(--primary)" }}
-                  />
-                  <Sparkles size={14} style={{ color: "var(--primary)" }} />
-                  <div
-                    className="h-8 w-[1px]"
-                    style={{ background: "var(--primary)" }}
-                  />
-                  <div
-                    className="w-full rounded-2xl border p-5"
-                    style={cardStyle}
-                  >
-                    <p
-                      className="text-[10px] uppercase tracking-[0.3em]"
-                      style={{ color: "var(--primary)" }}
+                      <p
+                        className="text-[10px] uppercase tracking-[0.3em]"
+                        style={{ color: "var(--primary)" }}
+                      >
+                        The Groom
+                      </p>
+                      <p className="mt-1 text-2xl" style={head}>
+                        {inv.groomName}
+                      </p>
+                      <p className="mt-1 text-xs opacity-75">
+                        {inv.groomParents}
+                      </p>
+                    </div>
+                    <div
+                      className="h-8 w-[1px]"
+                      style={{ background: "var(--primary)" }}
+                    />
+                    <Sparkles size={14} style={{ color: "var(--primary)" }} />
+                    <div
+                      className="h-8 w-[1px]"
+                      style={{ background: "var(--primary)" }}
+                    />
+                    <div
+                      className="w-full rounded-2xl border p-5"
+                      style={cardStyle}
                     >
-                      The Bride
-                    </p>
-                    <p className="mt-1 text-2xl" style={head}>
-                      {inv.brideName}
-                    </p>
-                    <p className="mt-1 text-xs opacity-75">
-                      {inv.brideParents}
-                    </p>
+                      <p
+                        className="text-[10px] uppercase tracking-[0.3em]"
+                        style={{ color: "var(--primary)" }}
+                      >
+                        The Bride
+                      </p>
+                      <p className="mt-1 text-2xl" style={head}>
+                        {inv.brideName}
+                      </p>
+                      <p className="mt-1 text-xs opacity-75">
+                        {inv.brideParents}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                {inv.quote && (
-                  <p className="mt-6 text-xs italic leading-relaxed opacity-80">
-                    “{inv.quote}”
-                  </p>
-                )}
+                  {inv.quote && (
+                    <p className="mt-6 text-xs italic leading-relaxed opacity-80">
+                      “{inv.quote}”
+                    </p>
+                  )}
+                </Reveal>
               </section>
 
               <section id="sec-acara" className="space-y-4 px-6 py-6">
-                <h3
-                  className="text-center text-2xl"
-                  style={{ ...head, color: "var(--primary)" }}
-                >
-                  Starlit Schedule
-                </h3>
-                {[
-                  {
-                    title: "Akad Nikah",
-                    date: inv.akadDate,
-                    time: inv.akadTime,
-                  },
-                  {
-                    title: "Resepsi",
-                    date: inv.resepsiDate,
-                    time: inv.resepsiTime,
-                  },
-                ].map((ev) => (
-                  <div
-                    key={ev.title}
-                    className="rounded-r-2xl border-l-4 p-5 text-left"
-                    style={{
-                      background: "var(--surface)",
-                      borderLeftColor: "var(--primary)",
-                    }}
+                <Reveal>
+                  <h3
+                    className="text-center text-2xl"
+                    style={{ ...head, color: "var(--primary)" }}
                   >
-                    <p
-                      className="text-xl"
-                      style={{ ...head, color: "var(--primary)" }}
+                    Starlit Schedule
+                  </h3>
+                  {[
+                    {
+                      title: "Akad Nikah",
+                      date: inv.akadDate,
+                      time: inv.akadTime,
+                    },
+                    {
+                      title: "Resepsi",
+                      date: inv.resepsiDate,
+                      time: inv.resepsiTime,
+                    },
+                  ].map((ev) => (
+                    <div
+                      key={ev.title}
+                      className="mt-4 rounded-r-2xl border-l-4 p-5 text-left"
+                      style={{
+                        background: "var(--surface)",
+                        borderLeftColor: "var(--primary)",
+                      }}
                     >
-                      {ev.title}
-                    </p>
-                    <p className="mt-2 text-xs opacity-90">
-                      {formatDateID(ev.date)} • {ev.time} WIB
-                    </p>
-                    <p className="mt-2 text-sm font-semibold">{inv.venue}</p>
-                    <p className="text-xs opacity-70">{inv.address}</p>
-                    <a
-                      href={mapsAkad}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn mt-4"
-                      style={{ background: "var(--primary)", color: "#0b1120" }}
-                    >
-                      <MapPin size={15} /> Google Maps
-                    </a>
-                  </div>
-                ))}
+                      <p
+                        className="text-xl"
+                        style={{ ...head, color: "var(--primary)" }}
+                      >
+                        {ev.title}
+                      </p>
+                      <p className="mt-2 text-xs opacity-90">
+                        {formatDateID(ev.date)} • {ev.time} WIB
+                      </p>
+                      <p className="mt-2 text-sm font-semibold">{inv.venue}</p>
+                      <p className="text-xs opacity-70">{inv.address}</p>
+                      <a
+                        href={mapsAkad}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn mt-4"
+                        style={{
+                          background: "var(--primary)",
+                          color: "#0b1120",
+                        }}
+                      >
+                        <MapPin size={15} /> Google Maps
+                      </a>
+                    </div>
+                  ))}
+                </Reveal>
               </section>
 
               {renderGalleryBlock()}
@@ -2165,7 +2423,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt={inv.nickname}
                       referrerPolicy="no-referrer"
-                      className="h-56 w-full object-cover"
+                      className="inv-ken-burns h-56 w-full object-cover"
                     />
                   </div>
                 )}
@@ -2177,101 +2435,109 @@ export default function InvitationView({
               </section>
 
               <section id="sec-mempelai" className="px-7 py-6 text-center">
-                <div
-                  className="border-y-2 py-6"
-                  style={{ borderColor: "var(--primary)" }}
-                >
-                  <p
-                    className="text-[10px] uppercase tracking-[0.3em]"
-                    style={{ color: "var(--primary)" }}
+                <Reveal>
+                  <div
+                    className="border-y-2 py-6"
+                    style={{ borderColor: "var(--primary)" }}
                   >
-                    Mempelai Pria
-                  </p>
-                  <p className="mt-1 text-2xl" style={head}>
-                    {inv.groomName}
-                  </p>
-                  <p className="mt-1 text-xs opacity-75">{inv.groomParents}</p>
+                    <p
+                      className="text-[10px] uppercase tracking-[0.3em]"
+                      style={{ color: "var(--primary)" }}
+                    >
+                      Mempelai Pria
+                    </p>
+                    <p className="mt-1 text-2xl" style={head}>
+                      {inv.groomName}
+                    </p>
+                    <p className="mt-1 text-xs opacity-75">
+                      {inv.groomParents}
+                    </p>
 
-                  <p
-                    className="my-4 text-xl"
-                    style={{ ...head, color: "var(--primary)" }}
-                  >
-                    — & —
-                  </p>
+                    <p
+                      className="my-4 text-xl"
+                      style={{ ...head, color: "var(--primary)" }}
+                    >
+                      — & —
+                    </p>
 
-                  <p
-                    className="text-[10px] uppercase tracking-[0.3em]"
-                    style={{ color: "var(--primary)" }}
-                  >
-                    Mempelai Wanita
-                  </p>
-                  <p className="mt-1 text-2xl" style={head}>
-                    {inv.brideName}
-                  </p>
-                  <p className="mt-1 text-xs opacity-75">{inv.brideParents}</p>
-                </div>
+                    <p
+                      className="text-[10px] uppercase tracking-[0.3em]"
+                      style={{ color: "var(--primary)" }}
+                    >
+                      Mempelai Wanita
+                    </p>
+                    <p className="mt-1 text-2xl" style={head}>
+                      {inv.brideName}
+                    </p>
+                    <p className="mt-1 text-xs opacity-75">
+                      {inv.brideParents}
+                    </p>
+                  </div>
+                </Reveal>
               </section>
 
               <section id="sec-acara" className="px-7 py-6 text-center">
-                <h3
-                  className="mb-4 text-2xl"
-                  style={{ ...head, color: "var(--primary)" }}
-                >
-                  Titah & Rangkaian Acara
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {[
-                    {
-                      title: "Akad Nikah",
-                      date: inv.akadDate,
-                      time: inv.akadTime,
-                    },
-                    {
-                      title: "Resepsi",
-                      date: inv.resepsiDate,
-                      time: inv.resepsiTime,
-                    },
-                  ].map((ev) => (
-                    <div
-                      key={ev.title}
-                      className="border p-4"
-                      style={{
-                        background: "var(--surface)",
-                        borderColor: "var(--primary)",
-                      }}
-                    >
-                      <p
-                        className="text-lg font-bold"
-                        style={{ ...head, color: "var(--primary)" }}
-                      >
-                        {ev.title}
-                      </p>
-                      <p className="mt-2 text-xs">{formatDateID(ev.date)}</p>
-                      <p className="mt-1 text-xs font-semibold">
-                        {ev.time} WIB
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <div
-                  className="mt-3 border p-4"
-                  style={{
-                    background: "var(--surface)",
-                    borderColor: "var(--primary)",
-                  }}
-                >
-                  <p className="text-sm font-bold">{inv.venue}</p>
-                  <p className="mt-1 text-xs opacity-80">{inv.address}</p>
-                  <a
-                    href={mapsAkad}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn mt-4"
-                    style={{ background: "var(--primary)", color: "#2b0910" }}
+                <Reveal>
+                  <h3
+                    className="mb-4 text-2xl"
+                    style={{ ...head, color: "var(--primary)" }}
                   >
-                    <MapPin size={15} /> Peta Lokasi
-                  </a>
-                </div>
+                    Titah & Rangkaian Acara
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      {
+                        title: "Akad Nikah",
+                        date: inv.akadDate,
+                        time: inv.akadTime,
+                      },
+                      {
+                        title: "Resepsi",
+                        date: inv.resepsiDate,
+                        time: inv.resepsiTime,
+                      },
+                    ].map((ev) => (
+                      <div
+                        key={ev.title}
+                        className="border p-4"
+                        style={{
+                          background: "var(--surface)",
+                          borderColor: "var(--primary)",
+                        }}
+                      >
+                        <p
+                          className="text-lg font-bold"
+                          style={{ ...head, color: "var(--primary)" }}
+                        >
+                          {ev.title}
+                        </p>
+                        <p className="mt-2 text-xs">{formatDateID(ev.date)}</p>
+                        <p className="mt-1 text-xs font-semibold">
+                          {ev.time} WIB
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <div
+                    className="mt-3 border p-4"
+                    style={{
+                      background: "var(--surface)",
+                      borderColor: "var(--primary)",
+                    }}
+                  >
+                    <p className="text-sm font-bold">{inv.venue}</p>
+                    <p className="mt-1 text-xs opacity-80">{inv.address}</p>
+                    <a
+                      href={mapsAkad}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn mt-4"
+                      style={{ background: "var(--primary)", color: "#2b0910" }}
+                    >
+                      <MapPin size={15} /> Peta Lokasi
+                    </a>
+                  </div>
+                </Reveal>
               </section>
 
               <section className="px-7 py-4">
@@ -2306,13 +2572,15 @@ export default function InvitationView({
                   {inv.nickname}
                 </h2>
                 {coverSrc && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={coverSrc}
-                    alt={inv.nickname}
-                    referrerPolicy="no-referrer"
-                    className="mt-6 h-72 w-full object-cover"
-                  />
+                  <div className="mt-6 overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverSrc}
+                      alt={inv.nickname}
+                      referrerPolicy="no-referrer"
+                      className="inv-ken-burns h-72 w-full object-cover"
+                    />
+                  </div>
                 )}
                 {inv.quote && (
                   <blockquote
@@ -2325,95 +2593,99 @@ export default function InvitationView({
               </section>
 
               <section id="sec-mempelai" className="px-6 py-6 text-left">
-                <p
-                  className="border-b pb-2 text-[10px] font-bold uppercase tracking-[0.3em]"
-                  style={{
-                    borderColor: "var(--accent)",
-                    color: "var(--primary)",
-                  }}
-                >
-                  01 — The Couple
-                </p>
-                <div className="mt-5 space-y-6">
-                  <div>
-                    <p className="text-3xl" style={head}>
-                      {inv.groomName}
-                    </p>
-                    <p className="mt-1 text-xs opacity-75">
-                      {inv.groomParents}
-                    </p>
+                <Reveal>
+                  <p
+                    className="border-b pb-2 text-[10px] font-bold uppercase tracking-[0.3em]"
+                    style={{
+                      borderColor: "var(--accent)",
+                      color: "var(--primary)",
+                    }}
+                  >
+                    01 — The Couple
+                  </p>
+                  <div className="mt-5 space-y-6">
+                    <div>
+                      <p className="text-3xl" style={head}>
+                        {inv.groomName}
+                      </p>
+                      <p className="mt-1 text-xs opacity-75">
+                        {inv.groomParents}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-3xl" style={head}>
+                        {inv.brideName}
+                      </p>
+                      <p className="mt-1 text-xs opacity-75">
+                        {inv.brideParents}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-3xl" style={head}>
-                      {inv.brideName}
-                    </p>
-                    <p className="mt-1 text-xs opacity-75">
-                      {inv.brideParents}
-                    </p>
-                  </div>
-                </div>
+                </Reveal>
               </section>
 
               <section id="sec-acara" className="px-6 py-6 text-left">
-                <p
-                  className="border-b pb-2 text-[10px] font-bold uppercase tracking-[0.3em]"
-                  style={{
-                    borderColor: "var(--accent)",
-                    color: "var(--primary)",
-                  }}
-                >
-                  02 — Itinerary
-                </p>
-                <div
-                  className="mt-4 divide-y border-b"
-                  style={{ borderColor: "var(--accent)" }}
-                >
-                  {[
-                    {
-                      title: "Akad Nikah",
-                      date: inv.akadDate,
-                      time: inv.akadTime,
-                    },
-                    {
-                      title: "Resepsi",
-                      date: inv.resepsiDate,
-                      time: inv.resepsiTime,
-                    },
-                  ].map((ev) => (
-                    <div
-                      key={ev.title}
-                      className="flex items-baseline justify-between py-4"
-                    >
-                      <div>
-                        <p className="text-xl" style={head}>
-                          {ev.title}
-                        </p>
-                        <p className="text-xs opacity-75">
-                          {formatDateID(ev.date)}
+                <Reveal>
+                  <p
+                    className="border-b pb-2 text-[10px] font-bold uppercase tracking-[0.3em]"
+                    style={{
+                      borderColor: "var(--accent)",
+                      color: "var(--primary)",
+                    }}
+                  >
+                    02 — Itinerary
+                  </p>
+                  <div
+                    className="mt-4 divide-y border-b"
+                    style={{ borderColor: "var(--accent)" }}
+                  >
+                    {[
+                      {
+                        title: "Akad Nikah",
+                        date: inv.akadDate,
+                        time: inv.akadTime,
+                      },
+                      {
+                        title: "Resepsi",
+                        date: inv.resepsiDate,
+                        time: inv.resepsiTime,
+                      },
+                    ].map((ev) => (
+                      <div
+                        key={ev.title}
+                        className="flex items-baseline justify-between py-4"
+                      >
+                        <div>
+                          <p className="text-xl" style={head}>
+                            {ev.title}
+                          </p>
+                          <p className="text-xs opacity-75">
+                            {formatDateID(ev.date)}
+                          </p>
+                        </div>
+                        <p
+                          className="text-sm font-bold"
+                          style={{ color: "var(--primary)" }}
+                        >
+                          {ev.time} WIB
                         </p>
                       </div>
-                      <p
-                        className="text-sm font-bold"
-                        style={{ color: "var(--primary)" }}
-                      >
-                        {ev.time} WIB
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-4">
-                  <p className="text-sm font-bold">{inv.venue}</p>
-                  <p className="mt-1 text-xs opacity-75">{inv.address}</p>
-                  <a
-                    href={mapsAkad}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn mt-4 rounded-none px-6"
-                    style={{ background: "var(--primary)", color: "#fff" }}
-                  >
-                    <MapPin size={15} /> Open Directions
-                  </a>
-                </div>
+                    ))}
+                  </div>
+                  <div className="mt-4">
+                    <p className="text-sm font-bold">{inv.venue}</p>
+                    <p className="mt-1 text-xs opacity-75">{inv.address}</p>
+                    <a
+                      href={mapsAkad}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn mt-4 rounded-none px-6"
+                      style={{ background: "var(--primary)", color: "#fff" }}
+                    >
+                      <MapPin size={15} /> Open Directions
+                    </a>
+                  </div>
+                </Reveal>
               </section>
 
               <section className="px-6 py-4">
@@ -2452,13 +2724,15 @@ export default function InvitationView({
                 </h2>
                 {coverSrc && (
                   <div className="mx-auto mt-5 w-60 -rotate-1 border bg-white p-3 pb-7 shadow-lg">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={coverSrc}
-                      alt={inv.nickname}
-                      referrerPolicy="no-referrer"
-                      className="h-60 w-full object-cover"
-                    />
+                    <div className="overflow-hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverSrc}
+                        alt={inv.nickname}
+                        referrerPolicy="no-referrer"
+                        className="inv-ken-burns h-60 w-full object-cover"
+                      />
+                    </div>
                     <p className="mt-2 font-mono text-[10px] opacity-60">
                       SHOT #00 — THE BEGINNING
                     </p>
@@ -2469,87 +2743,94 @@ export default function InvitationView({
               {renderGalleryBlock()}
 
               <section id="sec-mempelai" className="px-6 py-6">
-                <div className="grid grid-cols-2 gap-3 font-mono">
-                  <div className="border-2 bg-white p-4 text-left shadow-xs">
-                    <span className="bg-black px-2 py-0.5 text-[9px] text-white">
-                      GROOM // 01
-                    </span>
-                    <p
-                      className="mt-3 font-sans text-lg font-bold"
-                      style={head}
-                    >
-                      {inv.groomName}
-                    </p>
-                    <p className="mt-1 font-sans text-[11px] opacity-75">
-                      {inv.groomParents}
-                    </p>
+                <Reveal>
+                  <div className="grid grid-cols-2 gap-3 font-mono">
+                    <div className="border-2 bg-white p-4 text-left shadow-xs">
+                      <span className="bg-black px-2 py-0.5 text-[9px] text-white">
+                        GROOM // 01
+                      </span>
+                      <p
+                        className="mt-3 font-sans text-lg font-bold"
+                        style={head}
+                      >
+                        {inv.groomName}
+                      </p>
+                      <p className="mt-1 font-sans text-[11px] opacity-75">
+                        {inv.groomParents}
+                      </p>
+                    </div>
+                    <div className="border-2 bg-white p-4 text-left shadow-xs">
+                      <span className="bg-black px-2 py-0.5 text-[9px] text-white">
+                        BRIDE // 02
+                      </span>
+                      <p
+                        className="mt-3 font-sans text-lg font-bold"
+                        style={head}
+                      >
+                        {inv.brideName}
+                      </p>
+                      <p className="mt-1 font-sans text-[11px] opacity-75">
+                        {inv.brideParents}
+                      </p>
+                    </div>
                   </div>
-                  <div className="border-2 bg-white p-4 text-left shadow-xs">
-                    <span className="bg-black px-2 py-0.5 text-[9px] text-white">
-                      BRIDE // 02
-                    </span>
-                    <p
-                      className="mt-3 font-sans text-lg font-bold"
-                      style={head}
-                    >
-                      {inv.brideName}
-                    </p>
-                    <p className="mt-1 font-sans text-[11px] opacity-75">
-                      {inv.brideParents}
-                    </p>
-                  </div>
-                </div>
+                </Reveal>
               </section>
 
               <section id="sec-acara" className="px-6 py-6">
-                {[
-                  {
-                    title: "AKAD NIKAH",
-                    date: inv.akadDate,
-                    time: inv.akadTime,
-                  },
-                  {
-                    title: "RESEPSI",
-                    date: inv.resepsiDate,
-                    time: inv.resepsiTime,
-                  },
-                ].map((ev) => (
-                  <div
-                    key={ev.title}
-                    className="mb-4 overflow-hidden rounded-2xl border-2 bg-white shadow-sm"
-                    style={{ borderColor: "var(--primary)" }}
-                  >
+                <Reveal>
+                  {[
+                    {
+                      title: "AKAD NIKAH",
+                      date: inv.akadDate,
+                      time: inv.akadTime,
+                    },
+                    {
+                      title: "RESEPSI",
+                      date: inv.resepsiDate,
+                      time: inv.resepsiTime,
+                    },
+                  ].map((ev) => (
                     <div
-                      className="flex items-center justify-between px-4 py-2 font-mono text-xs text-white"
-                      style={{ background: "var(--primary)" }}
+                      key={ev.title}
+                      className="mb-4 overflow-hidden rounded-2xl border-2 bg-white shadow-sm"
+                      style={{ borderColor: "var(--primary)" }}
                     >
-                      <span className="flex items-center gap-1.5">
-                        <Ticket size={14} /> ADMIT ONE
-                      </span>
-                      <span>{ev.time} WIB</span>
-                    </div>
-                    <div className="p-4 text-left">
-                      <p className="text-2xl font-bold" style={head}>
-                        {ev.title}
-                      </p>
-                      <p className="mt-1 font-mono text-xs opacity-75">
-                        {formatDateID(ev.date)}
-                      </p>
-                      <div className="my-3 border-t-2 border-dashed border-gray-300" />
-                      <p className="text-sm font-semibold">{inv.venue}</p>
-                      <p className="text-xs opacity-70">{inv.address}</p>
-                      <a
-                        href={mapsAkad}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn mt-3 w-full font-mono text-xs"
-                        style={{ background: "var(--primary)", color: "#fff" }}
+                      <div
+                        className="flex items-center justify-between px-4 py-2 font-mono text-xs text-white"
+                        style={{ background: "var(--primary)" }}
                       >
-                        <MapPin size={14} /> VIEW LOCATION MAP
-                      </a>
+                        <span className="flex items-center gap-1.5">
+                          <Ticket size={14} /> ADMIT ONE
+                        </span>
+                        <span>{ev.time} WIB</span>
+                      </div>
+                      <div className="p-4 text-left">
+                        <p className="text-2xl font-bold" style={head}>
+                          {ev.title}
+                        </p>
+                        <p className="mt-1 font-mono text-xs opacity-75">
+                          {formatDateID(ev.date)}
+                        </p>
+                        <div className="my-3 border-t-2 border-dashed border-gray-300" />
+                        <p className="text-sm font-semibold">{inv.venue}</p>
+                        <p className="text-xs opacity-70">{inv.address}</p>
+                        <a
+                          href={mapsAkad}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn mt-3 w-full font-mono text-xs"
+                          style={{
+                            background: "var(--primary)",
+                            color: "#fff",
+                          }}
+                        >
+                          <MapPin size={14} /> VIEW LOCATION MAP
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </Reveal>
               </section>
 
               <section className="px-6 py-4">
@@ -2580,13 +2861,15 @@ export default function InvitationView({
                   {inv.nickname}
                 </h2>
                 {coverSrc && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={coverSrc}
-                    alt={inv.nickname}
-                    referrerPolicy="no-referrer"
-                    className="mx-auto mt-6 h-64 w-56 rounded-tl-[85px] rounded-br-[85px] object-cover shadow-md"
-                  />
+                  <div className="mx-auto mt-6 h-64 w-56 overflow-hidden rounded-tl-[85px] rounded-br-[85px] shadow-md">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverSrc}
+                      alt={inv.nickname}
+                      referrerPolicy="no-referrer"
+                      className="inv-ken-burns h-full w-full object-cover"
+                    />
+                  </div>
                 )}
                 {inv.quote && (
                   <p className="mt-6 text-xs italic leading-relaxed opacity-80">
@@ -2596,82 +2879,90 @@ export default function InvitationView({
               </section>
 
               <section id="sec-mempelai" className="space-y-4 py-6">
-                <div
-                  className="mr-8 rounded-r-full border bg-white py-5 pl-6 pr-8 text-left shadow-xs"
-                  style={{ borderColor: "var(--accent)" }}
-                >
-                  <p
-                    className="text-[10px] font-bold uppercase tracking-widest"
-                    style={{ color: "var(--primary)" }}
+                <Reveal>
+                  <div
+                    className="mr-8 rounded-r-full border bg-white py-5 pl-6 pr-8 text-left shadow-xs"
+                    style={{ borderColor: "var(--accent)" }}
                   >
-                    The Groom
-                  </p>
-                  <p className="mt-1 text-2xl" style={head}>
-                    {inv.groomName}
-                  </p>
-                  <p className="mt-1 text-xs opacity-75">{inv.groomParents}</p>
-                </div>
+                    <p
+                      className="text-[10px] font-bold uppercase tracking-widest"
+                      style={{ color: "var(--primary)" }}
+                    >
+                      The Groom
+                    </p>
+                    <p className="mt-1 text-2xl" style={head}>
+                      {inv.groomName}
+                    </p>
+                    <p className="mt-1 text-xs opacity-75">
+                      {inv.groomParents}
+                    </p>
+                  </div>
 
-                <div
-                  className="ml-8 rounded-l-full border bg-white py-5 pl-8 pr-6 text-right shadow-xs"
-                  style={{ borderColor: "var(--accent)" }}
-                >
-                  <p
-                    className="text-[10px] font-bold uppercase tracking-widest"
-                    style={{ color: "var(--primary)" }}
+                  <div
+                    className="ml-8 mt-4 rounded-l-full border bg-white py-5 pl-8 pr-6 text-right shadow-xs"
+                    style={{ borderColor: "var(--accent)" }}
                   >
-                    The Bride
-                  </p>
-                  <p className="mt-1 text-2xl" style={head}>
-                    {inv.brideName}
-                  </p>
-                  <p className="mt-1 text-xs opacity-75">{inv.brideParents}</p>
-                </div>
+                    <p
+                      className="text-[10px] font-bold uppercase tracking-widest"
+                      style={{ color: "var(--primary)" }}
+                    >
+                      The Bride
+                    </p>
+                    <p className="mt-1 text-2xl" style={head}>
+                      {inv.brideName}
+                    </p>
+                    <p className="mt-1 text-xs opacity-75">
+                      {inv.brideParents}
+                    </p>
+                  </div>
+                </Reveal>
               </section>
 
               <section
                 id="sec-acara"
                 className="space-y-4 px-6 py-6 text-center"
               >
-                {[
-                  {
-                    title: "Akad Nikah",
-                    date: inv.akadDate,
-                    time: inv.akadTime,
-                  },
-                  {
-                    title: "Resepsi",
-                    date: inv.resepsiDate,
-                    time: inv.resepsiTime,
-                  },
-                ].map((ev) => (
-                  <div
-                    key={ev.title}
-                    className="rounded-[38px] border bg-white p-6 shadow-xs"
-                    style={{ borderColor: "var(--accent)" }}
-                  >
-                    <p
-                      className="text-2xl"
-                      style={{ ...head, color: "var(--primary)" }}
+                <Reveal>
+                  {[
+                    {
+                      title: "Akad Nikah",
+                      date: inv.akadDate,
+                      time: inv.akadTime,
+                    },
+                    {
+                      title: "Resepsi",
+                      date: inv.resepsiDate,
+                      time: inv.resepsiTime,
+                    },
+                  ].map((ev) => (
+                    <div
+                      key={ev.title}
+                      className="mt-4 rounded-[38px] border bg-white p-6 shadow-xs"
+                      style={{ borderColor: "var(--accent)" }}
                     >
-                      {ev.title}
-                    </p>
-                    <p className="mt-2 text-xs font-medium">
-                      {formatDateID(ev.date)} • {ev.time} WIB
-                    </p>
-                    <p className="mt-3 text-sm font-semibold">{inv.venue}</p>
-                    <p className="text-xs opacity-75">{inv.address}</p>
-                    <a
-                      href={mapsAkad}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn mt-4 rounded-full px-6"
-                      style={{ background: "var(--primary)", color: "#fff" }}
-                    >
-                      <MapPin size={15} /> Lokasi Acara
-                    </a>
-                  </div>
-                ))}
+                      <p
+                        className="text-2xl"
+                        style={{ ...head, color: "var(--primary)" }}
+                      >
+                        {ev.title}
+                      </p>
+                      <p className="mt-2 text-xs font-medium">
+                        {formatDateID(ev.date)} • {ev.time} WIB
+                      </p>
+                      <p className="mt-3 text-sm font-semibold">{inv.venue}</p>
+                      <p className="text-xs opacity-75">{inv.address}</p>
+                      <a
+                        href={mapsAkad}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn mt-4 rounded-full px-6"
+                        style={{ background: "var(--primary)", color: "#fff" }}
+                      >
+                        <MapPin size={15} /> Lokasi Acara
+                      </a>
+                    </div>
+                  ))}
+                </Reveal>
               </section>
 
               <section className="px-6 py-4">
@@ -2693,14 +2984,14 @@ export default function InvitationView({
           {id === "snap-photo" && (
             <>
               <section className="pb-6">
-                <div className="relative h-80 w-full">
+                <div className="relative h-80 w-full overflow-hidden">
                   {coverSrc && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={coverSrc}
                       alt={inv.nickname}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="inv-ken-burns h-full w-full object-cover"
                     />
                   )}
                   <div className="absolute inset-0 bg-black/35" />
@@ -2716,73 +3007,77 @@ export default function InvitationView({
               </section>
 
               <section id="sec-mempelai" className="px-6 py-6 text-left">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="border-t-2 border-black pt-3">
-                    <span className="text-2xl font-black opacity-20">01</span>
-                    <p className="mt-1 text-lg font-bold" style={head}>
-                      {inv.groomName}
-                    </p>
-                    <p className="mt-1 text-[11px] opacity-75">
-                      {inv.groomParents}
-                    </p>
+                <Reveal>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="border-t-2 border-black pt-3">
+                      <span className="text-2xl font-black opacity-20">01</span>
+                      <p className="mt-1 text-lg font-bold" style={head}>
+                        {inv.groomName}
+                      </p>
+                      <p className="mt-1 text-[11px] opacity-75">
+                        {inv.groomParents}
+                      </p>
+                    </div>
+                    <div className="border-t-2 border-black pt-3">
+                      <span className="text-2xl font-black opacity-20">02</span>
+                      <p className="mt-1 text-lg font-bold" style={head}>
+                        {inv.brideName}
+                      </p>
+                      <p className="mt-1 text-[11px] opacity-75">
+                        {inv.brideParents}
+                      </p>
+                    </div>
                   </div>
-                  <div className="border-t-2 border-black pt-3">
-                    <span className="text-2xl font-black opacity-20">02</span>
-                    <p className="mt-1 text-lg font-bold" style={head}>
-                      {inv.brideName}
+                  {inv.quote && (
+                    <p className="mt-6 bg-white p-4 text-xs italic leading-relaxed shadow-xs">
+                      “{inv.quote}”
                     </p>
-                    <p className="mt-1 text-[11px] opacity-75">
-                      {inv.brideParents}
-                    </p>
-                  </div>
-                </div>
-                {inv.quote && (
-                  <p className="mt-6 bg-white p-4 text-xs italic leading-relaxed shadow-xs">
-                    “{inv.quote}”
-                  </p>
-                )}
+                  )}
+                </Reveal>
               </section>
 
               {renderGalleryBlock()}
 
               <section id="sec-acara" className="px-6 py-6">
-                <div className="overflow-hidden rounded-3xl shadow-md">
-                  <div className="bg-white p-6 text-left">
-                    <p className="text-[10px] font-bold uppercase tracking-widest opacity-60">
-                      SESSION I
-                    </p>
-                    <p className="text-2xl font-bold" style={head}>
-                      Akad Nikah
-                    </p>
-                    <p className="mt-1 text-xs">
-                      {formatDateID(inv.akadDate)} • {inv.akadTime} WIB
-                    </p>
-                  </div>
-                  <div
-                    className="p-6 text-left text-white"
-                    style={{ background: "var(--primary)" }}
-                  >
-                    <p className="text-[10px] font-bold uppercase tracking-widest opacity-75">
-                      SESSION II
-                    </p>
-                    <p className="text-2xl font-bold" style={head}>
-                      Resepsi
-                    </p>
-                    <p className="mt-1 text-xs opacity-90">
-                      {formatDateID(inv.resepsiDate)} • {inv.resepsiTime} WIB
-                    </p>
-                    <p className="mt-4 text-sm font-bold">{inv.venue}</p>
-                    <p className="text-xs opacity-80">{inv.address}</p>
-                    <a
-                      href={mapsAkad}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn mt-4 bg-white text-black"
+                <Reveal>
+                  <div className="overflow-hidden rounded-3xl shadow-md">
+                    <div className="bg-white p-6 text-left">
+                      <p className="text-[10px] font-bold uppercase tracking-widest opacity-60">
+                        SESSION I
+                      </p>
+                      <p className="text-2xl font-bold" style={head}>
+                        Akad Nikah
+                      </p>
+                      <p className="mt-1 text-xs">
+                        {formatDateID(inv.akadDate)} • {inv.akadTime} WIB
+                      </p>
+                    </div>
+                    <div
+                      className="p-6 text-left text-white"
+                      style={{ background: "var(--primary)" }}
                     >
-                      <MapPin size={15} /> Google Maps
-                    </a>
+                      <p className="text-[10px] font-bold uppercase tracking-widest opacity-75">
+                        SESSION II
+                      </p>
+                      <p className="text-2xl font-bold" style={head}>
+                        Resepsi
+                      </p>
+                      <p className="mt-1 text-xs opacity-90">
+                        {formatDateID(inv.resepsiDate)} • {inv.resepsiTime} WIB
+                      </p>
+                      <p className="mt-4 text-sm font-bold">{inv.venue}</p>
+                      <p className="text-xs opacity-80">{inv.address}</p>
+                      <a
+                        href={mapsAkad}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn mt-4 bg-white text-black"
+                      >
+                        <MapPin size={15} /> Google Maps
+                      </a>
+                    </div>
                   </div>
-                </div>
+                </Reveal>
               </section>
 
               <section className="px-6 py-4">
@@ -2820,14 +3115,18 @@ export default function InvitationView({
                   {formatDateID(inv.akadDate)}
                 </p>
                 {coverSrc && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={coverSrc}
-                    alt={inv.nickname}
-                    referrerPolicy="no-referrer"
-                    className="mx-auto mt-7 h-64 w-48 rounded-full object-cover p-1.5"
+                  <div
+                    className="mx-auto mt-7 h-64 w-48 overflow-hidden rounded-full p-1.5"
                     style={{ border: "1px solid var(--primary)" }}
-                  />
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverSrc}
+                      alt={inv.nickname}
+                      referrerPolicy="no-referrer"
+                      className="inv-ken-burns h-full w-full rounded-full object-cover"
+                    />
+                  </div>
                 )}
                 {inv.quote && (
                   <p className="mt-7 text-xs italic leading-relaxed opacity-75">
@@ -2944,7 +3243,7 @@ export default function InvitationView({
                 </h2>
                 {coverSrc && (
                   <div
-                    className="mx-auto mt-6 h-60 w-48 rounded-[50%] border-4 bg-white p-1.5 shadow-md"
+                    className="mx-auto mt-6 h-60 w-48 overflow-hidden rounded-[50%] border-4 bg-white p-1.5 shadow-md"
                     style={{ borderColor: "var(--accent)" }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -2952,7 +3251,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt={inv.nickname}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-[50%] object-cover"
+                      className="inv-ken-burns h-full w-full rounded-[50%] object-cover"
                     />
                   </div>
                 )}
@@ -3096,13 +3395,18 @@ export default function InvitationView({
                   {inv.nickname}
                 </h2>
                 {coverSrc && (
-                  <img
-                    src={coverSrc}
-                    alt={inv.nickname}
-                    referrerPolicy="no-referrer"
-                    className="mx-auto mt-6 h-60 w-52 rounded-t-[90px] object-cover shadow-lg"
+                  <div
+                    className="mx-auto mt-6 h-60 w-52 overflow-hidden rounded-t-[90px] shadow-lg"
                     style={{ border: "2px solid var(--primary)" }}
-                  />
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverSrc}
+                      alt={inv.nickname}
+                      referrerPolicy="no-referrer"
+                      className="inv-ken-burns h-full w-full object-cover"
+                    />
+                  </div>
                 )}
                 {inv.quote && (
                   <p className="mt-6 text-xs italic leading-relaxed opacity-85">
@@ -3213,13 +3517,15 @@ export default function InvitationView({
                     {inv.nickname}
                   </h2>
                   {coverSrc && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={coverSrc}
-                      alt={inv.nickname}
-                      referrerPolicy="no-referrer"
-                      className="mx-auto mt-5 h-56 w-full rounded-2xl object-cover"
-                    />
+                    <div className="mx-auto mt-5 h-56 w-full overflow-hidden rounded-2xl">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverSrc}
+                        alt={inv.nickname}
+                        referrerPolicy="no-referrer"
+                        className="inv-ken-burns h-full w-full object-cover"
+                      />
+                    </div>
                   )}
                   {inv.quote && (
                     <p className="mt-4 text-xs italic opacity-80">
@@ -3334,7 +3640,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt={inv.nickname}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="inv-ken-burns h-full w-full object-cover"
                     />
                   ) : (
                     <div
@@ -3477,7 +3783,7 @@ export default function InvitationView({
                   <p className="text-[10px] uppercase tracking-[0.35em] opacity-90">
                     Save The Date
                   </p>
-                  <h3 className="mt-1 mb-4 text-2xl" style={head}>
+                  <h3 className="mb-4 mt-1 text-2xl" style={head}>
                     Menuju Hari Bahagia
                   </h3>
                   <div className="rounded-2xl bg-white/15 p-3 backdrop-blur-xs">
@@ -3575,14 +3881,18 @@ export default function InvitationView({
                   </p>
                 )}
                 {coverSrc && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={coverSrc}
-                    alt={inv.nickname}
-                    referrerPolicy="no-referrer"
-                    className="mx-auto mt-6 h-64 w-56 rounded-t-full border-4 bg-white object-cover p-1 shadow-md"
+                  <div
+                    className="mx-auto mt-6 h-64 w-56 overflow-hidden rounded-t-full border-4 bg-white p-1 shadow-md"
                     style={{ borderColor: "var(--accent)" }}
-                  />
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverSrc}
+                      alt={inv.nickname}
+                      referrerPolicy="no-referrer"
+                      className="inv-ken-burns h-full w-full rounded-t-full object-cover"
+                    />
+                  </div>
                 )}
               </section>
 
@@ -3673,7 +3983,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* LAYOUT 14: PREMIUM-2 (Noir Luxe Dark Editorial & Staggered Gold Cards) */}
+          {/* LAYOUT 14: PREMIUM-2 */}
           {id === "premium-2" && (
             <>
               <section className="pb-6">
@@ -3684,7 +3994,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt={inv.nickname}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover opacity-75"
+                      className="inv-ken-burns h-full w-full object-cover opacity-75"
                     />
                   ) : (
                     <div
@@ -3726,7 +4036,6 @@ export default function InvitationView({
                   </div>
                 </div>
 
-                {/* Countdown Dark Gold tepat di bawah Hero */}
                 <div className="px-6">
                   <div
                     className="rounded-2xl border p-4"
@@ -3746,7 +4055,6 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Kartu Mempelai Bertingkat Kiri-Kanan */}
               <section id="sec-mempelai" className="space-y-4 px-6 py-6">
                 <div
                   className="mr-5 rounded-2xl border p-5 text-left"
@@ -3787,7 +4095,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Jadwal Mewah Beraksen Emas */}
               <section id="sec-acara" className="space-y-4 px-6 py-6">
                 {[
                   {
@@ -3840,7 +4147,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* LAYOUT 15: PREMIUM-3 (Sage Velvet Arch + Overlapping Seal & Layered Cards) */}
+          {/* LAYOUT 15: PREMIUM-3 */}
           {id === "premium-3" && (
             <>
               <section className="px-6 pb-6 pt-10 text-center">
@@ -3855,7 +4162,7 @@ export default function InvitationView({
                         src={coverSrc}
                         alt={inv.nickname}
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
+                        className="inv-ken-burns h-full w-full object-cover"
                       />
                     </div>
                   )}
@@ -3887,7 +4194,6 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Kartu Mempelai Vertikal dengan Lencana Inisial */}
               <section
                 id="sec-mempelai"
                 className="space-y-4 px-6 py-6 text-center"
@@ -3928,7 +4234,6 @@ export default function InvitationView({
                 ))}
               </section>
 
-              {/* Countdown Sage Olive Banner */}
               <section className="px-6 py-4">
                 <div
                   className="rounded-3xl p-5 text-center text-white shadow-md"
@@ -3941,7 +4246,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Jadwal dengan Efek Lapisan Sage Offset */}
               <section
                 id="sec-acara"
                 className="space-y-5 px-6 py-6 text-center"
@@ -3960,7 +4264,7 @@ export default function InvitationView({
                 ].map((ev) => (
                   <div
                     key={ev.title}
-                    className="rounded-3xl border-b-4 border-r-4 border bg-white p-6 shadow-xs"
+                    className="rounded-3xl border border-b-4 border-r-4 bg-white p-6 shadow-xs"
                     style={{
                       borderColor: "var(--accent)",
                       borderBottomColor: "var(--primary)",
@@ -3997,7 +4301,7 @@ export default function InvitationView({
             </>
           )}
 
-          {/* LAYOUT 16: BLUE BLOSSOM (Porcelain White & Floral Hydrangea Bouquets) */}
+          {/* LAYOUT 16: BLUE BLOSSOM */}
           {id === "blue-blossom" && (
             <>
               <section
@@ -4030,7 +4334,7 @@ export default function InvitationView({
                       src={coverSrc}
                       alt={inv.nickname}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-[50%] object-cover"
+                      className="inv-ken-burns h-full w-full rounded-[50%] object-cover"
                     />
                   </div>
                 )}
@@ -4045,7 +4349,6 @@ export default function InvitationView({
                 )}
               </section>
 
-              {/* Kartu Mempelai Kubah Porselen */}
               <section id="sec-mempelai" className="px-6 py-6 text-center">
                 <p
                   className="text-[10px] font-semibold uppercase tracking-[0.35em]"
@@ -4097,7 +4400,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Countdown Dusty Blue */}
               <section className="px-6 py-4">
                 <div
                   className="rounded-3xl p-6 text-center text-white shadow-md"
@@ -4118,7 +4420,6 @@ export default function InvitationView({
                 </div>
               </section>
 
-              {/* Rangkaian Acara Beraksen Bunga Biru */}
               <section
                 id="sec-acara"
                 className="space-y-4 px-6 py-6 text-center"
@@ -4201,7 +4502,7 @@ export default function InvitationView({
                 embedded
                   ? "sticky bottom-3 mx-auto"
                   : "fixed bottom-4 left-1/2 -translate-x-1/2"
-              } z-40 flex w-fit items-center gap-4 rounded-full px-5 py-2.5 shadow-xl`}
+              } z-40 flex w-fit items-center gap-4 rounded-full px-5 py-2.5 shadow-xl backdrop-blur-md transition-transform`}
               style={{
                 background: "var(--primary)",
                 color: id === "premium-2" ? "#11100f" : "#fff",
@@ -4210,35 +4511,101 @@ export default function InvitationView({
               <button
                 onClick={() => scrollToSection("sec-mempelai")}
                 aria-label="Mempelai"
+                className="transition-transform hover:scale-110 active:scale-95"
               >
                 <Users size={17} />
               </button>
               <button
                 onClick={() => scrollToSection("sec-acara")}
                 aria-label="Acara"
+                className="transition-transform hover:scale-110 active:scale-95"
               >
                 <CalendarDays size={17} />
               </button>
               <button
                 onClick={() => scrollToSection("sec-galeri")}
                 aria-label="Galeri"
+                className="transition-transform hover:scale-110 active:scale-95"
               >
                 <ImageIcon size={17} />
               </button>
               <button
                 onClick={() => scrollToSection("sec-kado")}
                 aria-label="Kado"
+                className="transition-transform hover:scale-110 active:scale-95"
               >
                 <Gift size={17} />
               </button>
               <button
                 onClick={() => scrollToSection("sec-ucapan")}
                 aria-label="Ucapan"
+                className="transition-transform hover:scale-110 active:scale-95"
               >
                 <MessageSquareHeart size={17} />
               </button>
             </nav>
           )}
+        </div>
+      )}
+
+      {/* ================= MODAL LIGHTBOX GALERI ================= */}
+      {lightboxIdx !== null && galleryItems[lightboxIdx] && (
+        <div
+          onClick={() => setLightboxIdx(null)}
+          className={`${
+            embedded ? "absolute" : "fixed"
+          } inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm`}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIdx(null)}
+            aria-label="Tutup foto"
+            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+          >
+            <X size={18} />
+          </button>
+
+          {galleryItems.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIdx(
+                    (lightboxIdx - 1 + galleryItems.length) %
+                      galleryItems.length,
+                  );
+                }}
+                aria-label="Foto sebelumnya"
+                className="absolute left-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIdx((lightboxIdx + 1) % galleryItems.length);
+                }}
+                aria-label="Foto berikutnya"
+                className="absolute right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </>
+          )}
+
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={resolveImageUrl(galleryItems[lightboxIdx])}
+            alt={`Preview ${lightboxIdx + 1}`}
+            referrerPolicy="no-referrer"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[82%] max-w-full rounded-2xl object-contain shadow-2xl"
+          />
+          <span className="absolute bottom-4 rounded-full bg-white/15 px-3 py-1 text-xs text-white">
+            {lightboxIdx + 1} / {galleryItems.length}
+          </span>
         </div>
       )}
     </div>
