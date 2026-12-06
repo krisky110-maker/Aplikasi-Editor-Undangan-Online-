@@ -42,6 +42,31 @@ function isLocalUrl(u: string) {
   );
 }
 
+function buildWhatsAppMessage(name: string, link: string, sender: string) {
+  return [
+    "_Assalamualaikum Warahmatullahi Wabarakatuh_",
+    "",
+    `Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *${name}* untuk menghadiri acara kami.`,
+    "",
+    "*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi :",
+    "",
+    link,
+    "",
+    "*Harap dibuka dengan chrome*",
+    "",
+    "Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.",
+    "",
+    "*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*",
+    "",
+    "Terima kasih banyak atas perhatiannya.",
+    "",
+    "_Wassalamualaikum Warahmatullahi Wabarakatuh_",
+    "",
+    "Salam Hormat",
+    sender,
+  ].join("\n");
+}
+
 export default function ShareModal({ inv, onClose }: Props) {
   const [guests, setGuests] = useState<string[]>([]);
   const [extraDataMap, setExtraDataMap] = useState<
@@ -78,8 +103,47 @@ export default function ShareModal({ inv, onClose }: Props) {
         },
       ];
 
-      const ws = XLSX.utils.json_to_sheet(sampleRows);
-      ws["!cols"] = [{ wch: 6 }, { wch: 32 }, { wch: 24 }];
+      const templateRows: Array<Array<string | number>> = [
+        ["No", "Nama Tamu", "Keterangan", "Link Undangan"],
+        ...sampleRows.map((row) => [
+          row.No,
+          row["Nama Tamu"],
+          row.Keterangan,
+          "",
+        ]),
+      ];
+
+      const ws = XLSX.utils.aoa_to_sheet(templateRows);
+      ws["!cols"] = [
+        { wch: 6 },
+        { wch: 32 },
+        { wch: 24 },
+        { wch: 55 },
+      ];
+      ws["!autofilter"] = { ref: "A1:D501" };
+
+      const baseUrl = buildGuestLink(origin, inv);
+      const formulaPrefix = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}to=`;
+      const excelSafePrefix = formulaPrefix.replace(/"/g, '""');
+
+      for (let rowNumber = 2; rowNumber <= 501; rowNumber += 1) {
+        const linkCell = `D${rowNumber}`;
+        const nameCell = `B${rowNumber}`;
+        const noCell = `A${rowNumber}`;
+
+        if (rowNumber >= 5) {
+          ws[noCell] = {
+            t: "n",
+            v: rowNumber - 1,
+            z: "0",
+          };
+        }
+
+        ws[linkCell] = {
+          t: "f",
+          f: `IF(${nameCell}="","", "${excelSafePrefix}"&ENCODEURL(${nameCell}))`,
+        };
+      }
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Template Tamu");
@@ -92,7 +156,7 @@ export default function ShareModal({ inv, onClose }: Props) {
 
       setStatusMsg({
         type: "ok",
-        text: "Template Excel berhasil diunduh. Isi daftar nama tamu di Excel, lalu klik tombol Import File Excel.",
+        text: "Template Excel berhasil diunduh. Isi nama tamu pada kolom Nama Tamu; kolom Link Undangan akan terisi otomatis.",
       });
     } catch {
       setStatusMsg({
@@ -132,7 +196,8 @@ export default function ShareModal({ inv, onClose }: Props) {
 
       const otherKeys = headers.filter(
         (h) =>
-          h !== nameKey && !/^(no|nomor|link|link undangan)$/i.test(h.trim()),
+          h !== nameKey &&
+          !/^(no|nomor|link|link undangan|pesan whatsapp)$/i.test(h.trim()),
       );
 
       const importedNames: string[] = [];
@@ -163,7 +228,7 @@ export default function ShareModal({ inv, onClose }: Props) {
       setGuests(importedNames);
       setStatusMsg({
         type: "ok",
-        text: `Berhasil mengimpor ${importedNames.length} nama tamu. Klik "3. Download Excel (+ Link)" untuk mengunduh hasilnya.`,
+        text: `Berhasil mengimpor ${importedNames.length} nama tamu. Klik "3. Download Excel (+ Link & Pesan)" untuk mengunduh hasilnya.`,
       });
     } catch {
       setStatusMsg({
@@ -194,7 +259,7 @@ export default function ShareModal({ inv, onClose }: Props) {
     }
   }
 
-  // 3. Download Hasil Excel dengan Link di Kolom Paling Kanan
+  // 3. Download hasil Excel dengan link dan pesan WhatsApp
   async function handleExportExcel() {
     if (guests.length === 0) {
       setStatusMsg({
@@ -211,6 +276,7 @@ export default function ShareModal({ inv, onClose }: Props) {
         "Nama Tamu",
         ...extraColumns,
         "Link Undangan",
+        "Pesan WhatsApp",
       ];
 
       const resolvedLinks = await Promise.all(
@@ -233,6 +299,11 @@ export default function ShareModal({ inv, onClose }: Props) {
         }
 
         row["Link Undangan"] = item.url;
+        row["Pesan WhatsApp"] = buildWhatsAppMessage(
+          item.name,
+          item.url,
+          inv.nickname || "Pengantin",
+        );
         return row;
       });
 
@@ -244,6 +315,7 @@ export default function ShareModal({ inv, onClose }: Props) {
         { wch: 30 },
         ...extraColumns.map(() => ({ wch: 22 })),
         { wch: 45 },
+        { wch: 70 },
       ];
 
       const wb = XLSX.utils.book_new();
@@ -276,8 +348,8 @@ export default function ShareModal({ inv, onClose }: Props) {
       setStatusMsg({
         type: "ok",
         text: anyShortened
-          ? `File Excel berisi ${exportRows.length} tamu dengan link pendek di kolom paling kanan berhasil diunduh.`
-          : `File Excel berisi ${exportRows.length} tamu dengan kolom Link Undangan di paling kanan berhasil diunduh. (Link pendek otomatis aktif saat dibuka dari domain Vercel).`,
+          ? `File Excel berisi ${exportRows.length} tamu dengan link dan pesan WhatsApp siap salin berhasil diunduh.`
+          : `File Excel berisi ${exportRows.length} tamu dengan link dan pesan WhatsApp siap salin berhasil diunduh. (Link pendek otomatis aktif saat dibuka dari domain Vercel).`,
       });
     } catch (err) {
       const detail =
@@ -325,8 +397,8 @@ export default function ShareModal({ inv, onClose }: Props) {
             </p>
             <p className="mt-1 text-xs leading-relaxed text-emerald-800/85">
               Unduh template Excel, isi daftar nama tamu, impor kembali ke sini,
-              lalu unduh hasil Excel dengan link undangan masing-masing tamu di
-              kolom paling kanan.
+              lalu unduh hasil Excel dengan link undangan dan pesan WhatsApp
+              siap salin untuk masing-masing tamu.
             </p>
 
             <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-emerald-950">
@@ -374,7 +446,7 @@ export default function ShareModal({ inv, onClose }: Props) {
                 <FileSpreadsheet size={15} />{" "}
                 {downloading
                   ? "Memproses & Memendekkan Link..."
-                  : "3. Download Excel (+ Link)"}
+                  : "3. Download Excel (+ Link & Pesan)"}
               </button>
             </div>
           </div>
