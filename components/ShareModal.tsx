@@ -42,6 +42,13 @@ function isLocalUrl(u: string) {
   );
 }
 
+function appendGuestParam(baseUrl: string, guestName: string): string {
+  const cleanName = guestName.trim();
+  const separator = baseUrl.includes("?") ? "&" : "?";
+  if (!cleanName) return `${baseUrl}${separator}to=`;
+  return `${baseUrl}${separator}to=${encodeURIComponent(cleanName)}`;
+}
+
 function buildWhatsAppMessage(name: string, link: string, sender: string) {
   return [
     "_Assalamualaikum Warahmatullahi Wabarakatuh_",
@@ -74,6 +81,7 @@ export default function ShareModal({ inv, onClose }: Props) {
   >({});
   const [extraColumns, setExtraColumns] = useState<string[]>([]);
   const [shortenOnExport, setShortenOnExport] = useState(true);
+  const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{
     type: "ok" | "warn";
@@ -90,9 +98,33 @@ export default function ShareModal({ inv, onClose }: Props) {
     }));
   }, [guests, origin, inv]);
 
-  // 1. Download Template Excel
-  function handleDownloadTemplate() {
+  async function tryShorten(rawUrl: string): Promise<string> {
+    if (!shortenOnExport || isLocalUrl(rawUrl)) return rawUrl;
     try {
+      const res = await fetch("/api/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: rawUrl }),
+      });
+      if (!res.ok) return rawUrl;
+      const data = await res.json();
+      if (data?.shortUrl && String(data.shortUrl).startsWith("http")) {
+        return String(data.shortUrl);
+      }
+      return rawUrl;
+    } catch {
+      return rawUrl;
+    }
+  }
+
+  // 1. Download Template Excel (Otomatis Link Pendek + Pesan WA)
+  async function handleDownloadTemplate() {
+    setDownloadingTemplate(true);
+    try {
+      const rawBaseUrl = buildGuestLink(origin, inv);
+      const baseUrl = await tryShorten(rawBaseUrl);
+      const senderName = (inv.nickname || "Pengantin").trim();
+
       const sampleRows = [
         { No: 1, "Nama Tamu": "Budi Santoso", Keterangan: "Teman Kuliah" },
         { No: 2, "Nama Tamu": "Siti Aminah", Keterangan: "Rekan Kerja" },
@@ -104,11 +136,12 @@ export default function ShareModal({ inv, onClose }: Props) {
       ];
 
       const templateRows: Array<Array<string | number>> = [
-        ["No", "Nama Tamu", "Keterangan", "Link Undangan"],
+        ["No", "Nama Tamu", "Keterangan", "Link Undangan", "Pesan WhatsApp"],
         ...sampleRows.map((row) => [
           row.No,
           row["Nama Tamu"],
           row.Keterangan,
+          "",
           "",
         ]),
       ];
@@ -116,20 +149,22 @@ export default function ShareModal({ inv, onClose }: Props) {
       const ws = XLSX.utils.aoa_to_sheet(templateRows);
       ws["!cols"] = [
         { wch: 6 },
-        { wch: 32 },
-        { wch: 24 },
-        { wch: 55 },
+        { wch: 30 },
+        { wch: 22 },
+        { wch: 48 },
+        { wch: 70 },
       ];
-      ws["!autofilter"] = { ref: "A1:D501" };
+      ws["!autofilter"] = { ref: "A1:E501" };
 
-      const baseUrl = buildGuestLink(origin, inv);
       const formulaPrefix = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}to=`;
       const excelSafePrefix = formulaPrefix.replace(/"/g, '""');
+      const excelSafeSender = senderName.replace(/"/g, '""');
 
       for (let rowNumber = 2; rowNumber <= 501; rowNumber += 1) {
-        const linkCell = `D${rowNumber}`;
-        const nameCell = `B${rowNumber}`;
         const noCell = `A${rowNumber}`;
+        const nameCell = `B${rowNumber}`;
+        const linkCell = `D${rowNumber}`;
+        const waCell = `E${rowNumber}`;
 
         if (rowNumber >= 5) {
           ws[noCell] = {
@@ -139,9 +174,37 @@ export default function ShareModal({ inv, onClose }: Props) {
           };
         }
 
+        const sampleName =
+          rowNumber <= 4 ? sampleRows[rowNumber - 2]["Nama Tamu"] : "";
+        const sampleLink = sampleName
+          ? appendGuestParam(baseUrl, sampleName)
+          : "";
+        const sampleWa = sampleName
+          ? buildWhatsAppMessage(sampleName, sampleLink, senderName)
+          : "";
+
         ws[linkCell] = {
-          t: "f",
-          f: `IF(${nameCell}="","", "${excelSafePrefix}"&ENCODEURL(${nameCell}))`,
+          t: "s",
+          f: `IF(TRIM(${nameCell})="","","${excelSafePrefix}"&SUBSTITUTE(SUBSTITUTE(TRIM(${nameCell}),"&","%26")," ","%20"))`,
+          ...(sampleLink ? { v: sampleLink } : {}),
+        };
+
+        ws[waCell] = {
+          t: "s",
+          f: [
+            `IF(TRIM(${nameCell})="","",`,
+            `"_Assalamualaikum Warahmatullahi Wabarakatuh_"&CHAR(10)&CHAR(10)&`,
+            `"Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *"&TRIM(${nameCell})&"* untuk menghadiri acara kami."&CHAR(10)&CHAR(10)&`,
+            `"*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi :"&CHAR(10)&CHAR(10)&`,
+            `${linkCell}&CHAR(10)&CHAR(10)&`,
+            `"*Harap dibuka dengan chrome*"&CHAR(10)&CHAR(10)&`,
+            `"Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu."&CHAR(10)&CHAR(10)&`,
+            `"*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*"&CHAR(10)&CHAR(10)&`,
+            `"Terima kasih banyak atas perhatiannya."&CHAR(10)&CHAR(10)&`,
+            `"_Wassalamualaikum Warahmatullahi Wabarakatuh_"&CHAR(10)&CHAR(10)&`,
+            `"Salam Hormat"&CHAR(10)&"${excelSafeSender}")`,
+          ].join(""),
+          ...(sampleWa ? { v: sampleWa } : {}),
         };
       }
 
@@ -154,15 +217,20 @@ export default function ShareModal({ inv, onClose }: Props) {
       });
       triggerBlobDownload(blob, "template-daftar-tamu.xlsx");
 
+      const isShortened = baseUrl !== rawBaseUrl;
       setStatusMsg({
         type: "ok",
-        text: "Template Excel berhasil diunduh. Isi nama tamu pada kolom Nama Tamu; kolom Link Undangan akan terisi otomatis.",
+        text: isShortened
+          ? "Template Excel dengan link pendek & pesan WhatsApp otomatis berhasil diunduh. Customer cukup mengisi kolom Nama Tamu."
+          : "Template Excel dengan link & pesan WhatsApp otomatis berhasil diunduh.",
       });
     } catch {
       setStatusMsg({
         type: "warn",
         text: "Gagal mengunduh template Excel. Pastikan izin unduhan file di browser aktif.",
       });
+    } finally {
+      setDownloadingTemplate(false);
     }
   }
 
@@ -240,25 +308,6 @@ export default function ShareModal({ inv, onClose }: Props) {
     }
   }
 
-  async function tryShorten(rawUrl: string): Promise<string> {
-    if (!shortenOnExport || isLocalUrl(rawUrl)) return rawUrl;
-    try {
-      const res = await fetch("/api/shorten", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: rawUrl }),
-      });
-      if (!res.ok) return rawUrl;
-      const data = await res.json();
-      if (data?.shortUrl && String(data.shortUrl).startsWith("http")) {
-        return String(data.shortUrl);
-      }
-      return rawUrl;
-    } catch {
-      return rawUrl;
-    }
-  }
-
   // 3. Download hasil Excel dengan link dan pesan WhatsApp
   async function handleExportExcel() {
     if (guests.length === 0) {
@@ -279,13 +328,23 @@ export default function ShareModal({ inv, onClose }: Props) {
         "Pesan WhatsApp",
       ];
 
-      const resolvedLinks = await Promise.all(
-        guests.map(async (name) => {
-          const baseUrl = buildGuestLink(origin, inv, name);
-          const finalUrl = await tryShorten(baseUrl);
-          return { name, url: finalUrl };
-        }),
-      );
+      const rawBaseUrl = buildGuestLink(origin, inv);
+      const shortenedBase = await tryShorten(rawBaseUrl);
+      const canAppendToBase =
+        shortenedBase !== rawBaseUrl && shortenedBase.includes("/s/");
+
+      const resolvedLinks = canAppendToBase
+        ? guests.map((name) => ({
+            name,
+            url: appendGuestParam(shortenedBase, name),
+          }))
+        : await Promise.all(
+            guests.map(async (name) => {
+              const rawGuestUrl = appendGuestParam(rawBaseUrl, name);
+              const finalUrl = await tryShorten(rawGuestUrl);
+              return { name, url: finalUrl };
+            }),
+          );
 
       const exportRows = resolvedLinks.map((item, idx) => {
         const extras = extraDataMap[item.name] || {};
@@ -314,7 +373,7 @@ export default function ShareModal({ inv, onClose }: Props) {
         { wch: 6 },
         { wch: 30 },
         ...extraColumns.map(() => ({ wch: 22 })),
-        { wch: 45 },
+        { wch: 48 },
         { wch: 70 },
       ];
 
@@ -342,14 +401,14 @@ export default function ShareModal({ inv, onClose }: Props) {
         triggerBlobDownload(csvBlob, fileName.replace(/\.xlsx$/, ".csv"));
       }
 
-      const anyShortened = resolvedLinks.some((r) =>
-        r.url.includes("tinyurl.com"),
+      const anyShortened = resolvedLinks.some(
+        (r) => r.url.includes("/s/") || r.url.includes("tinyurl.com"),
       );
       setStatusMsg({
         type: "ok",
         text: anyShortened
-          ? `File Excel berisi ${exportRows.length} tamu dengan link dan pesan WhatsApp siap salin berhasil diunduh.`
-          : `File Excel berisi ${exportRows.length} tamu dengan link dan pesan WhatsApp siap salin berhasil diunduh. (Link pendek otomatis aktif saat dibuka dari domain Vercel).`,
+          ? `File Excel berisi ${exportRows.length} tamu dengan link pendek dan pesan WhatsApp siap salin berhasil diunduh.`
+          : `File Excel berisi ${exportRows.length} tamu dengan link dan pesan WhatsApp siap salin berhasil diunduh.`,
       });
     } catch (err) {
       const detail =
@@ -396,9 +455,8 @@ export default function ShareModal({ inv, onClose }: Props) {
               <FileSpreadsheet size={16} /> Kelola Daftar Tamu via Excel (.xlsx)
             </p>
             <p className="mt-1 text-xs leading-relaxed text-emerald-800/85">
-              Unduh template Excel, isi daftar nama tamu, impor kembali ke sini,
-              lalu unduh hasil Excel dengan link undangan dan pesan WhatsApp
-              siap salin untuk masing-masing tamu.
+              Unduh template Excel, isi daftar nama tamu (kolom Link & Pesan WA
+              otomatis terisi), atau impor kembali untuk ekspor massal.
             </p>
 
             <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-emerald-950">
@@ -408,18 +466,20 @@ export default function ShareModal({ inv, onClose }: Props) {
                 onChange={(e) => setShortenOnExport(e.target.checked)}
                 className="rounded border-emerald-700 text-emerald-700 focus:ring-emerald-700"
               />
-              <span>
-                Pendekkan link otomatis saat export (aktif di domain Vercel)
-              </span>
+              <span>Pendekkan link otomatis saat export</span>
             </label>
 
             <div className="mt-3.5 flex flex-col gap-2">
               <button
                 type="button"
                 onClick={handleDownloadTemplate}
-                className="btn w-full justify-center border border-gray-300 bg-white text-xs text-gray-800 hover:bg-gray-100"
+                disabled={downloadingTemplate}
+                className="btn w-full justify-center border border-gray-300 bg-white text-xs text-gray-800 hover:bg-gray-100 disabled:opacity-50"
               >
-                <Download size={15} /> 1. Download Template Excel
+                <Download size={15} />{" "}
+                {downloadingTemplate
+                  ? "Menyiapkan Template..."
+                  : "1. Download Template Excel"}
               </button>
 
               <button
@@ -485,8 +545,7 @@ export default function ShareModal({ inv, onClose }: Props) {
 
           <p className="text-[11px] text-gray-500">
             Tips: gunakan link URL foto (bukan import file besar) agar string
-            link lebih pendek, dan buka lewat domain Vercel agar link pendek
-            otomatis terbuat di Excel.
+            link lebih ringan dan proses pemendekan link instan.
           </p>
         </div>
       </div>
